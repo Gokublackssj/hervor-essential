@@ -1,0 +1,102 @@
+---
+// Banco de pruebas de la escena 3D. Solo existe en desarrollo (npm run dev,
+// /laboratorio): astro.config.mjs añade la ruta y no llega al sitio construido.
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>Laboratorio de la escena · Hervor</title>
+    <style is:global>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #130f0c; color: #efe4d2; font: 14px/1.4 "Hanken Grotesk Variable", system-ui, sans-serif; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      form { position: fixed; inset: auto 12px 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgb(29 22 18 / 0.92); }
+      form[hidden] { display: none; }
+      input[type="range"] { flex: 1 1 320px; accent-color: #c27b47; }
+      button, select { padding: 6px 12px; border: 0; border-radius: 99px; background: #3a2d24; color: inherit; font: inherit; cursor: pointer; }
+      output { min-width: 11ch; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <form hidden>
+      <span data-fases></span>
+      <input type="range" min="0" max="100" step="0.1" value="0" aria-label="Avance de la secuencia" />
+      <output>0,0 %</output>
+      <label>Giro del entorno <input type="range" min="0" max="360" data-giro style="flex: 0 0 120px" /></label>
+      <label><input type="checkbox" data-orbita /> Cámara libre</label>
+      <button type="button" data-reproducir>Reproducir</button>
+      <span data-medidas></span>
+    </form>
+    <script>
+      import "@fontsource-variable/bricolage-grotesque/standard.css";
+      import "@fontsource-variable/hanken-grotesk/wght.css";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { FASES } from "../escena/coreografia";
+      import { crearEscena, LUZ } from "../escena/escena";
+      import { crearEntorno, hornearEntorno, hornearSello } from "./horno";
+
+      // ?res=auto usa la resolución adaptable; ?res=1.5, una fija (1 por defecto).
+      const consulta = new URLSearchParams(location.search);
+      const res = consulta.get("res");
+      const e = await crearEscena(document.querySelector("canvas")!, { resolucion: res === "auto" ? undefined : Number(res ?? 1), forzar: true, entera: true });
+      Object.assign(window, { __escena: e, __horno: { entorno: () => hornearEntorno(e.renderer, LUZ.giro), sello: hornearSello } });
+      // ?entorno=vivo lo filtra en el momento, para compararlo con el horneado.
+      if (consulta.get("entorno") === "vivo") e.escena.environment = (await crearEntorno(e.renderer, LUZ.giro)).texture;
+      document.documentElement.dataset.listo = "";
+
+      const panel = document.querySelector("form")!;
+      panel.hidden = !consulta.has("panel");
+      const barra = panel.querySelector<HTMLInputElement>("input[type=range]")!;
+      const salida = panel.querySelector("output")!;
+      const giro = panel.querySelector<HTMLInputElement>("[data-giro]")!;
+      const ir = (p: number) => {
+        barra.value = String(p);
+        salida.textContent = `${p.toFixed(1).replace(".", ",")} %`;
+        e.fijar(p / 100);
+      };
+      for (const [n, p] of Object.entries(FASES)) {
+        const b = Object.assign(document.createElement("button"), { type: "button", textContent: n });
+        b.addEventListener("click", () => ir(p));
+        panel.querySelector("[data-fases]")!.append(b, " ");
+      }
+      barra.addEventListener("input", () => ir(Number(barra.value)));
+      giro.addEventListener("input", () => {
+        e.escena.environmentRotation.y = (Number(giro.value) * Math.PI) / 180;
+        ir(Number(barra.value));
+      });
+
+      let orbita: OrbitControls | undefined;
+      panel.querySelector<HTMLInputElement>("[data-orbita]")!.addEventListener("change", (ev) => {
+        orbita?.dispose();
+        orbita = undefined;
+        if (!(ev.target as HTMLInputElement).checked) return ir(Number(barra.value));
+        e.parar();
+        e.camara.clearViewOffset();
+        orbita = new OrbitControls(e.camara, e.renderer.domElement);
+        orbita.target.set(0, 4, 0);
+        orbita.addEventListener("change", () => e.renderer.render(e.escena, e.camara));
+        orbita.update();
+      });
+
+      panel.querySelector("[data-reproducir]")!.addEventListener("click", () => {
+        const inicio = performance.now();
+        e.ir(0, true);
+        e.arrancar();
+        const paso = () => {
+          const p = Math.min(1, (performance.now() - inicio) / 18000);
+          e.ir(p);
+          barra.value = String(p * 100);
+          panel.querySelector("[data-medidas]")!.textContent = `${e.medidas.fps.toFixed(0)} fps`;
+          if (p < 1) requestAnimationFrame(paso);
+        };
+        paso();
+      });
+      if (!panel.hidden) ir(0);
+    </script>
+  </body>
+</html>

@@ -21,13 +21,38 @@ export function iniciarVisor() {
     imagen.onload = () => imagen.classList.remove("cargando");
     imagen.srcset = e.dataset.srcset ?? "";
     imagen.src = e.dataset.grande ?? e.href;
+    // Con sus medidas, la foto ocupa su sitio antes de llegar.
+    imagen.width = Number(e.dataset.ancho);
+    imagen.height = Number(e.dataset.alto);
     imagen.alt = e.dataset.alt ?? "";
     texto.textContent = e.dataset.alt ?? "";
     contador.textContent = `${actual + 1} de ${enlaces.length}`;
     if (imagen.complete) imagen.classList.remove("cargando");
   };
 
-  prepararModal(visor, () => origen?.focus());
+  /** La foto crece desde su hueco en el mosaico hasta el visor. */
+  const crecer = (desde: HTMLElement) => {
+    if (!document.documentElement.classList.contains("motion")) return;
+    const a = desde.getBoundingClientRect();
+    const b = imagen.getBoundingClientRect();
+    if (!b.width) return;
+    const escala = Math.max(a.width / b.width, a.height / b.height);
+    const recorteX = Math.max(0, (1 - a.width / (b.width * escala)) * 50);
+    const recorteY = Math.max(0, (1 - a.height / (b.height * escala)) * 50);
+    imagen.animate(
+      [
+        {
+          transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${escala})`,
+          clipPath: `inset(${recorteY}% ${recorteX}%)`,
+          opacity: 1,
+        },
+        { transform: "none", clipPath: "inset(0% 0%)", opacity: 1 },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  };
+
+  prepararModal(visor, () => origen?.focus({ preventScroll: true }));
 
   enlaces.forEach((e, i) =>
     e.addEventListener("click", (ev) => {
@@ -35,6 +60,7 @@ export function iniciarVisor() {
       origen = e;
       mostrar(i);
       abrirModal(visor);
+      crecer(e);
       visor.querySelector<HTMLButtonElement>("[data-visor-siguiente]")?.focus();
     }),
   );

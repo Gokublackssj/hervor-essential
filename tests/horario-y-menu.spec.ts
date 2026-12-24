@@ -30,7 +30,7 @@ for (const modo of modos) {
       await boton.click();
       await expect(menu).toHaveAttribute("open", "");
       await expect(boton).toHaveAttribute("aria-expanded", "true");
-      await expect(menu.locator("nav a")).toHaveCount(4);
+      await expect(menu.locator("nav a")).toHaveCount(5);
 
       await menu.locator("a[href='#historia']").click();
       await expect(menu).not.toHaveAttribute("open", "");

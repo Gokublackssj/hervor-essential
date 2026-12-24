@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
 import Casa from "../components/Casa.astro";
 import Carta from "../components/Carta.astro";
+import Banda from "../components/Banda.astro";
 import Historia from "../components/Historia.astro";
 import Galeria from "../components/Galeria.astro";
 import Visitanos from "../components/Visitanos.astro";
@@ -13,13 +14,14 @@ import Pie from "../components/Pie.astro";
 
 <Base
   title="Hervor, café de altura · Potosí"
-  description="Café de especialidad boliviano preparado para la altura de Potosí, donde el agua hierve a unos 87 °C. Demo conceptual de un negocio ficticio."
+  description="Descubre la carta de Hervor en Potosí. Café de los Yungas, filtrados y repostería. Demostración de una cafetería ficticia."
 >
   <Header />
   <main id="contenido">
     <Hero />
     <Casa />
     <Carta />
+    <Banda />
     <Historia />
     <Galeria />
     <Visitanos />
@@ -28,6 +30,11 @@ import Pie from "../components/Pie.astro";
   <Reserva />
 </Base>
 
+<script>
+  // La escena se pide a la vez que el resto, no después: son dos descargas en
+  // paralelo en lugar de una detrás de otra (src/scripts/escena.ts la usa).
+  if (document.documentElement.classList.contains("escena-3d")) import("../escena/escena").catch(() => undefined);
+</script>
 <script>
   import "../scripts/main";
 </script>

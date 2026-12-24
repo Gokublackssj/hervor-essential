@@ -23,7 +23,7 @@ export function iniciarHorario() {
 
   const pintar = () => {
     const e = estado();
-    texto.textContent = e.texto;
+    if (texto.textContent !== e.texto) texto.textContent = e.texto;
     caja.dataset.abierto = String(e.abierto);
     const dia = ahoraBolivia().dia;
     for (const fila of filas) {

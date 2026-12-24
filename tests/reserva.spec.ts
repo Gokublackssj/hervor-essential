@@ -21,11 +21,10 @@ for (const modo of modos) {
       const reserva = page.locator("[data-reserva]");
       const paso = page.locator("[data-reserva-paso]");
 
-      await page.locator(".hero [data-abrir-reserva]").click();
+      await page.locator(".hero-intro [data-abrir-reserva]").click();
       await expect(reserva).toHaveAttribute("open", "");
       await expect(paso).toHaveText("Paso 1 de 4");
       await expect(page.locator("[data-dias] input")).toHaveCount(7);
-      await expect(page.locator(".reserva-demo")).toContainText("no se envía");
       expect(await pie(page)).toBe("Continuar");
 
       // Sin hora no se avanza.
@@ -53,6 +52,8 @@ for (const modo of modos) {
       await page.locator("[data-reserva-siguiente]").click();
       await expect(paso).toHaveText("Paso 2 de 4");
       await expect(page.locator("#etapa-2")).toBeFocused();
+      // Se dice antes de escribir ningún dato personal.
+      await expect(page.locator("#ayuda-contacto")).toContainText("no se envía");
 
       // Datos inválidos: errores junto a cada campo y foco en el primero.
       await page.locator("#reserva-nombre").fill("A");
@@ -95,7 +96,7 @@ for (const modo of modos) {
       for (const parte of ["8 personas", "Ana Quispe", "ana@correo.com", "Mesa junto a la ventana"]) await expect(mensaje).toHaveValue(new RegExp(parte));
       expect(await pie(page)).toBe("Atrás|Copiar mensaje|Abrir WhatsApp");
       await expect(page.locator("[data-whatsapp]")).toBeDisabled();
-      await expect(page.locator(".reserva-aviso")).toContainText("no hay ninguna reserva confirmada");
+      await expect(page.locator(".reserva-aviso")).toContainText("no se envía nada ni queda ninguna mesa reservada");
 
       await page.locator("[data-copiar]").click();
       await expect(page.locator("[data-copiado]")).toHaveText(/^Mensaje copiado/);
@@ -111,7 +112,7 @@ for (const modo of modos) {
       // Lunes por la mañana: el martes tiene muchas horas y el contador queda
       // al fondo del formulario, junto al pie fijo.
       await abrir(page, "?ahora=2026-11-02T10:10");
-      await page.locator(".hero [data-abrir-reserva]").click();
+      await page.locator(".hero-intro [data-abrir-reserva]").click();
       await page.locator("[data-dias] label").nth(1).click();
       await page.locator("[data-horas] label").first().click();
       const personas = page.locator("[data-personas-valor]");
@@ -152,7 +153,7 @@ for (const modo of modos) {
     test("se puede reabrir después de cerrarla", async ({ page }) => {
       await abrir(page);
       const reserva = page.locator("[data-reserva]");
-      const abrirReserva = page.locator(".hero [data-abrir-reserva]");
+      const abrirReserva = page.locator(".hero-intro [data-abrir-reserva]");
       await abrirReserva.click();
       await page.keyboard.press("Escape");
       await expect(reserva).not.toHaveAttribute("open", "");
@@ -168,7 +169,7 @@ test.describe("Reserva según el horario", () => {
 
   test("domingo a las 13:45: hoy no quedan horas y queda elegido mañana", async ({ page }) => {
     await abrir(page, "?ahora=2026-11-01T13:45");
-    await page.locator(".hero [data-abrir-reserva]").click();
+    await page.locator(".hero-intro [data-abrir-reserva]").click();
     await expect(page.locator("[data-dias] input").first()).toBeDisabled();
     await expect(page.locator("[data-dias] label").first()).toContainText("Sin horas");
     await expect(page.locator("[data-dias] input:checked")).toHaveValue("1");
@@ -176,7 +177,7 @@ test.describe("Reserva según el horario", () => {
 
   test("hoy a las 10:10, la primera hora es 11:00 (media hora de antelación)", async ({ page }) => {
     await abrir(page, "?ahora=2026-11-02T10:10");
-    await page.locator(".hero [data-abrir-reserva]").click();
+    await page.locator(".hero-intro [data-abrir-reserva]").click();
     await expect(page.locator("[data-horas] input").first()).toHaveValue(String(11 * 60));
   });
 });

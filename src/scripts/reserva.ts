@@ -79,13 +79,16 @@ export function iniciarReserva() {
   let hora = -1;
 
   // ---- Paso 1: días, horas y personas.
+  const fecha = (f: Fecha) => Date.UTC(f.y, f.m - 1, f.d);
   const pintarDias = () => {
+    const anterior = dias[dia];
     const a = ahoraBolivia();
     dias = Array.from({ length: 7 }, (_, i) => {
       const f = sumarDias(a, i);
       return { ...f, horas: horasDe(f, i === 0, a.min) };
     });
-    if (dia >= 0 && !dias[dia]?.horas.length) dia = -1;
+    dia = anterior ? dias.findIndex((d) => fecha(d) === fecha(anterior) && d.horas.length > 0) : -1;
+    if (dia < 0) hora = -1;
     if (dia < 0) dia = dias.findIndex((d) => d.horas.length > 0);
     cajaDias.replaceChildren(
       ...dias.map((d, i) => {
@@ -112,7 +115,7 @@ export function iniciarReserva() {
     }
     if (!d.horas.includes(hora)) hora = -1;
     const { abre, cierra } = horario[d.dia]!;
-    ayudaHoras.textContent = `(abierto de ${hhmm(abre)} a ${hhmm(cierra)}; última reserva una hora antes de cerrar)`;
+    ayudaHoras.textContent = `· Abrimos de ${hhmm(abre)} a ${hhmm(cierra)}. Última reserva a las ${hhmm(cierra - reglas.margenCierre)}.`;
     cajaHoras.replaceChildren(
       ...d.horas.map((m, i) => {
         const etiqueta = ficha("hora", m, [hhmm(m)], { marcada: m === hora });
@@ -132,6 +135,7 @@ export function iniciarReserva() {
   cajaHoras.addEventListener("change", (e) => {
     hora = Number((e.target as HTMLInputElement).value);
     mostrarError("hora", "");
+    validarCuando();
   });
 
   const fijarPersonas = (n: number) => {
@@ -150,7 +154,7 @@ export function iniciarReserva() {
     const caja = form.querySelector<HTMLElement>(`[data-error='${campo}']`)!;
     caja.textContent = texto;
     caja.hidden = !texto;
-    const entrada = form.querySelector<HTMLInputElement>(`[data-campo='${campo}']`);
+    const entrada = campo === "hora" ? cajaHoras.closest("fieldset") : form.querySelector<HTMLInputElement>(`[data-campo='${campo}']`);
     if (entrada) {
       if (texto) entrada.setAttribute("aria-invalid", "true");
       else entrada.removeAttribute("aria-invalid");
@@ -160,6 +164,18 @@ export function iniciarReserva() {
   contacto.addEventListener("input", () => contacto.getAttribute("aria-invalid") && validarDatos(false));
 
   const validarCuando = () => {
+    // Una pestaña puede permanecer abierta hasta el día siguiente en Potosí.
+    const elegido = dias[dia];
+    const hoy = ahoraBolivia();
+    if (elegido && hora >= 0 && (fecha(elegido) < fecha(hoy) ||
+        !horasDe(elegido, fecha(elegido) === fecha(hoy), hoy.min).includes(hora))) {
+      hora = -1;
+      pintarDias();
+      irA(1);
+      mostrarError("hora", "Esa hora ya pasó o falta menos de media hora. Elige otra.");
+      cajaHoras.querySelector("input")?.focus();
+      return false;
+    }
     if (dia < 0 || hora < 0) {
       mostrarError("hora", dia < 0 ? "No quedan horas libres esta semana." : "Elige una hora.");
       (cajaHoras.querySelector("input") ?? cajaDias.querySelector("input"))?.focus();
@@ -260,18 +276,24 @@ export function iniciarReserva() {
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (paso === 1 && !validarCuando()) return;
+    if (!validarCuando()) return;
+    if (paso === 1) fijarPersonas(Number(personas.value));
     if (paso === 2 && !validarDatos()) return;
     if (paso === 2) pintarResumen();
     if (paso === 3) pintarMensaje();
     if (paso < PASOS) irA(paso + 1);
   });
-  atras.addEventListener("click", () => irA(Math.max(1, paso - 1)));
+  atras.addEventListener("click", () => {
+    if (!validarCuando()) return;
+    if (paso === 2) pintarDias();
+    irA(Math.max(1, paso - 1));
+  });
 
   copiar.addEventListener("click", async () => {
+    if (!validarCuando()) return;
     try {
       await navigator.clipboard.writeText(mensaje.value);
-      copiado.textContent = "Mensaje copiado. Recuerda: en esta demo no se ha enviado nada.";
+      copiado.textContent = "Mensaje copiado. No se ha enviado a nadie.";
     } catch {
       mensaje.focus();
       mensaje.select();
@@ -280,15 +302,47 @@ export function iniciarReserva() {
   });
 
   // ---- Abrir y cerrar.
-  prepararModal(dialogo);
+  // Actualiza solo si cambió el día o caducó la primera opción, sin perder el foco.
+  const actualizar = () => {
+    if (!dialogo.open || document.hidden) return;
+    if (hora >= 0 && !validarCuando()) return;
+    const hoy = ahoraBolivia();
+    if (paso !== 1 || (fecha(dias[0]!) === fecha(hoy) &&
+        dias[0]!.horas[0] === horasDe(hoy, true, hoy.min)[0])) return;
+    const foco = document.activeElement;
+    const enHoras = cajaHoras.contains(foco);
+    const enDias = cajaDias.contains(foco);
+    pintarDias();
+    if (enHoras || enDias) {
+      const grupo = enHoras ? cajaHoras : cajaDias;
+      (grupo.querySelector<HTMLInputElement>(":checked") ?? grupo.querySelector<HTMLInputElement>("input:enabled"))?.focus();
+    }
+  };
+  let reloj: number;
+  let origen: HTMLButtonElement | undefined;
+  let posicion = 0;
+  prepararModal(dialogo, () => {
+    if (origen?.getClientRects().length && !document.querySelector("dialog[open]")) {
+      origen.focus({ preventScroll: true });
+      if (scrollY !== posicion) window.scrollTo({ top: posicion, behavior: "instant" });
+    }
+    origen = undefined;
+    clearInterval(reloj);
+    document.removeEventListener("visibilitychange", actualizar);
+  });
   form.querySelector("[data-reserva-cerrar]")!.addEventListener("click", () => cerrarModal(dialogo));
   document.querySelectorAll<HTMLButtonElement>("[data-abrir-reserva]").forEach((b) =>
     b.addEventListener("click", () => {
       // Los días y las horas se recalculan al abrir: el tiempo pasa.
+      origen = b;
+      posicion = scrollY;
       pintarDias();
       fijarPersonas(Number(personas.value));
       mostrarError("hora", "");
       abrirModal(dialogo);
+      clearInterval(reloj);
+      reloj = window.setInterval(actualizar, 30000);
+      document.addEventListener("visibilitychange", actualizar);
       irA(1);
     }),
   );

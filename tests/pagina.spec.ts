@@ -4,7 +4,7 @@ for (const modo of modos) {
   test.describe(`Página (${modo.nombre})`, () => {
     test.use({ reducedMotion: modo.reducedMotion });
 
-    test("carga completa, sin desbordamiento y con el aviso de demo", async ({ page }) => {
+    test("carga completa, sin desbordamiento y con el aviso en el pie", async ({ page }) => {
       await abrir(page);
       const g = await page.evaluate(() => ({
         motion: document.documentElement.classList.contains("motion"),
@@ -16,7 +16,6 @@ for (const modo of modos) {
       expect(g.desborde).toBeLessThanOrEqual(0);
       expect(g.h1).toBe(1);
       expect(g.ocultosVisibles).toBe(0);
-      await expect(page.locator(".demo-etiqueta")).toBeVisible();
       await expect(page.locator(".pie-demo")).toContainText("Hervor es un negocio ficticio");
     });
 
@@ -32,7 +31,7 @@ for (const modo of modos) {
           .filter((i) => !i.closest("dialog"))
           .map((i) => ({ alt: i.hasAttribute("alt"), src: i.currentSrc, ancho: i.naturalWidth, dims: i.hasAttribute("width") && i.hasAttribute("height") })),
       );
-      expect(img.length).toBe(13);
+      expect(img.length).toBe(33);
       for (const i of img) {
         expect(i.alt).toBe(true);
         expect(new URL(i.src).hostname).toBe("127.0.0.1");
@@ -49,8 +48,11 @@ for (const modo of modos) {
       const ocultos = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("[data-revelar]")]
           .filter((e) => {
-            const recorteHijo = /^desde-/.test(e.dataset.revelar ?? "") && e.firstElementChild ? getComputedStyle(e.firstElementChild).clipPath : "none";
-            return getComputedStyle(e).opacity !== "1" || (recorteHijo !== "none" && !recorteHijo.startsWith("inset(0"));
+            // La cortina que cubre la foto tiene que haberse retirado del todo.
+            const cortina = /^desde-/.test(e.dataset.revelar ?? "") && e.firstElementChild ? getComputedStyle(e.firstElementChild, "::after") : null;
+            const [, , , , x = 0, y = 0] = cortina?.transform.match(/-?[\d.]+/g)?.map(Number) ?? [];
+            const puesta = cortina && cortina.content !== "none" && Math.abs(x) < e.firstElementChild!.clientWidth && Math.abs(y) < e.firstElementChild!.clientHeight;
+            return getComputedStyle(e).opacity !== "1" || Boolean(puesta);
           })
           .map((e) => e.className || e.tagName),
       );
@@ -66,14 +68,47 @@ for (const modo of modos) {
         await page.locator(".nav a[href='#visitanos']").click();
       }
       await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector("#visitanos")!.getBoundingClientRect().top)), { timeout: 4000 }).toBeLessThan(120);
+      // Al llegar de un salto, el menú sigue a la vista para el siguiente.
+      if (esMovil(page)) await expect(page.locator("[data-menu-abrir]")).toBeInViewport({ ratio: 1 });
     });
 
-    test("«Cómo llegar» y «Llamar» explican que son de demo", async ({ page }) => {
+    test("la cápsula marca la sección en la que estás", async ({ page }) => {
+      test.skip(esMovil(page), "en el móvil la navegación va en el menú");
+      await abrir(page);
+      const activo = page.locator(".nav a[aria-current]");
+      const pastilla = page.locator("[data-nav-indicador]");
+      await expect(activo).toHaveCount(0);
+      for (const id of ["la-casa", "carta", "historia", "galeria", "visitanos", "carta"]) {
+        await page.evaluate((id) => document.getElementById(id)!.scrollIntoView({ behavior: "instant" }), id);
+        await expect(activo).toHaveAttribute("href", `#${id}`);
+        await expect(activo).toHaveAttribute("aria-current", "location");
+        // La pastilla termina justo debajo del enlace.
+        const enlace = (await activo.boundingBox())!;
+        await expect.poll(async () => Math.abs((await pastilla.boundingBox())!.x - enlace.x)).toBeLessThan(2);
+        await expect.poll(async () => Math.abs((await pastilla.boundingBox())!.width - enlace.width)).toBeLessThan(2);
+      }
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await expect(activo).toHaveCount(0);
+    });
+
+    test("«Cómo llegar», «Llamar» y las redes no llevan a datos inventados", async ({ page }) => {
       await abrir(page);
       await page.locator("[data-demo='mapa']").click();
       await expect(page.locator("[data-aviso]")).toContainText("La dirección de Hervor es inventada");
       await page.locator("[data-demo='llamar']").click();
       await expect(page.locator("[data-aviso]")).toContainText("teléfono de Hervor es inventado");
+      await expect(page.locator(".pie .redes > *")).toHaveCount(3);
+      for (const red of ["WhatsApp", "Instagram", "Facebook"]) {
+        await page.locator(".pie").getByRole("button", { name: red }).click();
+        await expect(page.locator("[data-aviso]")).toContainText(`Hervor todavía no tiene ${red}`);
+      }
+      if (!esMovil(page)) return;
+      // En el menú, que es modal, el aviso se ve porque antes se cierra.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.locator("[data-menu-abrir]").click();
+      await page.locator("[data-menu]").getByRole("button", { name: "Instagram" }).click();
+      await expect(page.locator("[data-menu]")).not.toBeVisible();
+      await expect(page.locator("[data-aviso]")).toBeVisible();
     });
   });
 }

@@ -3,50 +3,46 @@
    esto existe y todo está en su sitio.
 -------------------------------------------------- */
 
-/* Entrada del hero, en CSS para que empiece con el primer pintado. */
-.motion .hero-foto picture {
-  animation: abrir-abajo 1300ms var(--ease-out) 80ms both;
+/* Entrada de la portada, en CSS para que empiece con el primer pintado. */
+.motion .hero-titulo .palabra > span {
+  animation: linea-sube 1100ms var(--ease-out) both;
 }
 
-.motion .hero-foto img {
-  animation: asentar 1800ms var(--ease-out) 80ms both;
+.motion .hero-titulo .palabra:nth-of-type(1) > span {
+  animation-delay: 150ms;
 }
 
-.motion .hero-titulo .linea > span {
-  animation: linea-sube 1000ms var(--ease-out) both;
+.motion .hero-titulo .palabra:nth-of-type(2) > span {
+  animation-delay: 210ms;
 }
 
-.motion .hero-titulo .linea:nth-child(1) > span {
-  animation-delay: 260ms;
+.motion .hero-titulo .palabra:nth-of-type(3) > span {
+  animation-delay: 270ms;
 }
 
-.motion .hero-titulo .linea:nth-child(2) > span {
-  animation-delay: 380ms;
+.motion .hero-titulo .palabra:nth-of-type(5) > span {
+  animation-delay: 360ms;
 }
 
-.motion .hero-titulo .linea:nth-child(3) > span {
-  animation-delay: 500ms;
+.motion .hero-titulo .palabra:nth-of-type(6) > span {
+  animation-delay: 440ms;
 }
 
 .motion .hero-entrada {
-  animation: sube 800ms var(--ease-out) 700ms both;
+  animation: sube 900ms var(--ease-out) 700ms both;
 }
 
-.motion .hero-acciones {
-  animation: sube 800ms var(--ease-out) 820ms both;
+.motion .hero-intro .hero-acciones {
+  animation: sube 900ms var(--ease-out) 820ms both;
 }
 
-.motion .hero-temperatura {
-  animation: sube 800ms var(--ease-out) 940ms both;
+.motion .altimetro-cifra,
+.motion .altimetro-regla {
+  animation: aparece 1200ms ease 1000ms both;
 }
 
 .motion .cabecera {
   animation: aparece 900ms ease 300ms both;
-}
-
-/* La cifra, al terminar de bajar a 87, se calienta un instante. */
-.motion .hero-temperatura.es-final .temp-cifra {
-  animation: brasa 1200ms ease;
 }
 
 /* Revelados al entrar en pantalla (movimiento.ts añade .es-visible). */
@@ -61,102 +57,56 @@
   transform: translateY(28px);
 }
 
-/* El recorte va en los hijos: si lo llevara el propio elemento observado,
-   quedaría sin área visible y el observador nunca lo vería entrar. */
-.motion :is([data-revelar="desde-izquierda"], [data-revelar="desde-derecha"], [data-revelar="desde-arriba"], [data-revelar="desde-abajo"]) > * {
-  transition: clip-path 1200ms var(--ease-out) calc(var(--i, 0) * 130ms);
+/* Una cortina del color de la sección descubre la foto. Solo se desliza: con un
+   recorte habría que repintar la foto en cada fotograma. */
+.motion :is([data-revelar="desde-derecha"], [data-revelar="desde-abajo"]) > *::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--fondo);
+  transition: transform 1200ms var(--ease-out);
+  will-change: transform;
 }
 
-.motion :is([data-revelar="desde-izquierda"], [data-revelar="desde-derecha"], [data-revelar="desde-arriba"], [data-revelar="desde-abajo"]) img {
-  transition: transform 1600ms var(--ease-out) calc(var(--i, 0) * 130ms);
+.motion :is([data-revelar="desde-derecha"], [data-revelar="desde-abajo"]) img {
+  transition: transform 1600ms var(--ease-out);
+  will-change: transform;
 }
 
-.motion [data-revelar="desde-izquierda"]:not(.es-visible) > * {
-  clip-path: inset(0 100% 0 0);
+.motion [data-revelar="desde-derecha"].es-visible > *::after {
+  transform: translateX(-101%);
 }
 
-.motion [data-revelar="desde-derecha"]:not(.es-visible) > * {
-  clip-path: inset(0 0 0 100%);
+.motion [data-revelar="desde-abajo"].es-visible > *::after {
+  transform: translateY(-101%);
 }
 
-.motion [data-revelar="desde-arriba"]:not(.es-visible) > * {
-  clip-path: inset(0 0 100% 0);
-}
-
-.motion [data-revelar="desde-abajo"]:not(.es-visible) > * {
-  clip-path: inset(100% 0 0 0);
-}
-
-.motion :is([data-revelar="desde-izquierda"], [data-revelar="desde-derecha"], [data-revelar="desde-arriba"], [data-revelar="desde-abajo"]):not(.es-visible) img {
+.motion :is([data-revelar="desde-derecha"], [data-revelar="desde-abajo"]):not(.es-visible) img {
   transform: scale(1.1);
+  visibility: hidden; /* tapada por la cortina: si no, asoma por los bordes */
 }
 
-/* La carta: los productos entran en cascada y las líneas se dibujan. */
-.motion [data-revelar="desde-abajo"].carta-fotos .carta-foto:not(.es-activa) img {
-  transform: none;
+.motion :is([data-acercar], [data-dentro]) {
+  will-change: transform;
 }
 
-.motion .carta-paneles .producto,
-.motion .carta-paneles .carta-altura {
+/* En el móvil las capas grandes no se mueven: no hace falta reservarles memoria. */
+@media (min-width: 900px) {
+  .motion [data-capa] {
+    will-change: transform;
+  }
+}
+
+/* Listas que entran línea a línea. */
+.motion [data-revelar="lista"] > li {
   transition:
-    opacity 700ms ease calc(var(--i) * 80ms + 200ms),
-    transform 800ms var(--ease-out) calc(var(--i) * 80ms + 200ms);
+    opacity 700ms ease calc(var(--i) * 110ms),
+    transform 900ms var(--ease-out) calc(var(--i) * 110ms);
 }
 
-.motion .carta-paneles .producto::before {
-  transition: transform 1000ms var(--ease-out) calc(var(--i) * 80ms + 200ms);
-}
-
-.motion .carta-paneles:not(.es-visible) :is(.producto, .carta-altura) {
+.motion [data-revelar="lista"]:not(.es-visible) > li {
   opacity: 0;
-  transform: translateY(16px);
-}
-
-.motion .carta-paneles:not(.es-visible) .producto::before {
-  transform: scaleX(0);
-}
-
-.motion .carta-panel.entrando :is(.producto, .carta-altura) {
-  animation: sube 560ms var(--ease-out) calc(var(--i) * 70ms) backwards;
-}
-
-.motion .carta-panel.entrando .producto::before {
-  animation: dibujar 800ms var(--ease-out) calc(var(--i) * 70ms) backwards;
-}
-
-/* Historia: las barras de la gráfica crecen una tras otra. */
-.motion [data-revelar="barras"] .altitud-barra::after {
-  transition: transform 1200ms var(--ease-out) calc(var(--i) * 140ms + 250ms);
-}
-
-.motion [data-revelar="barras"]:not(.es-visible) .altitud-barra::after {
-  transform: scaleX(0);
-}
-
-.motion [data-revelar="barras"] {
-  transition: opacity 800ms ease;
-}
-
-.motion [data-revelar="barras"]:not(.es-visible) {
-  opacity: 0;
-}
-
-.motion [data-acercar] {
-  transform: scale(1.14);
-  will-change: transform;
-}
-
-.motion [data-profundidad] {
-  will-change: transform;
-}
-
-/* Visítanos: la lámpara «se enciende» al llegar. */
-.motion [data-revelar="lampara"] img {
-  transition: filter 1800ms ease 150ms;
-}
-
-.motion [data-revelar="lampara"]:not(.es-visible) img {
-  filter: brightness(0.2) saturate(0.6);
+  transform: translateY(20px);
 }
 
 .motion [data-revelar="filas"] tr {
@@ -212,8 +162,8 @@
   animation: desaparece 200ms ease forwards;
 }
 
-.motion .visor[open] .visor-figura {
-  animation: visor-foto 420ms var(--ease-out);
+.motion .visor[open] figcaption {
+  animation: sube 500ms var(--ease-out) 260ms backwards;
 }
 
 .motion .menu-movil[open] .menu-movil-nav a {
@@ -222,21 +172,6 @@
 
 .motion dialog[open]::backdrop {
   animation: aparece 260ms ease;
-}
-
-@keyframes abrir-abajo {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes asentar {
-  from {
-    transform: scale(1.12);
-  }
 }
 
 @keyframes linea-sube {
@@ -271,18 +206,6 @@
   }
 }
 
-@keyframes dibujar {
-  from {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes brasa {
-  40% {
-    color: var(--cobre-claro);
-  }
-}
-
 @keyframes paso-entra {
   from {
     opacity: 0;
@@ -313,12 +236,5 @@
 @keyframes cajon-sale {
   to {
     transform: translateY(100%);
-  }
-}
-
-@keyframes visor-foto {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
   }
 }

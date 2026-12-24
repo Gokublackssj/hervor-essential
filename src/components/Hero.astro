@@ -1,42 +1,82 @@
 ---
 import { Picture } from "astro:assets";
-import { fotos } from "../data/fotos";
+import { carta } from "../data/carta";
+import cafe from "../assets/escena/cafe.jpg";
+import leche from "../assets/escena/leche.jpg";
+import final from "../assets/escena/final.jpg";
+
+// La portada es la escena 3D (src/escena): al bajar por la página se prepara un
+// capuchino y se sube de 0 a 4.090 m, mientras el punto de ebullición baja de
+// 100 a 87 °C. Sin WebGL, con movimiento reducido o sin JavaScript, la misma
+// historia se cuenta con tres fotos fijas de la escena y nada queda oculto.
+const capuchino = carta.find((c) => c.id === "con-leche")!.productos[0]!;
+const lugares = [
+  { nombre: "Nivel del mar", metros: 0 },
+  { nombre: "Cochabamba", metros: 2558 },
+  { nombre: "La Paz", metros: 3640 },
+  { nombre: "Potosí", metros: 4090 },
+];
+const imagen = { formats: ["avif", "webp"] as ("avif" | "webp")[], widths: [480, 720, 960, 1400], quality: 70, decoding: "async" as const };
 ---
 
-<!-- La primera pantalla: el titular en tres líneas compuestas, qué es Hervor,
-     las dos acciones y la cifra sobre la que se construye todo. La foto sangra
-     hasta el borde derecho (en el móvil, abre la página encima del texto). -->
-<section class="hero" id="inicio" aria-labelledby="hero-titulo">
-  <div class="hero-foto" data-profundidad="0.06">
-    <Picture
-      src={fotos.hero}
-      formats={["avif", "webp"]}
-      widths={[480, 720, 960, 1280, 1600]}
-      sizes="(max-width: 899px) 100vw, 58vw"
-      alt="Un espresso cayendo del portafiltro a un vaso de vidrio, en la penumbra de la barra"
-      loading="eager"
-      fetchpriority="high"
-      decoding="async"
-      quality={70}
-    />
-  </div>
-  <div class="hero-texto">
-    <h1 id="hero-titulo" class="hero-titulo">
-      <span class="linea"><span>Espresso a</span></span>
-      <span class="linea"><span>cuatro mil</span></span>
-      <span class="linea"><span>metros</span></span>
+<section class="hero" id="inicio" aria-labelledby="hero-titulo" data-escena>
+  <div class="hero-fija" data-escena-fija>
+    <h1 id="hero-titulo" class="hero-titulo" data-titulo>
+      <span class="palabra"><span>Espresso</span></span>{" "}<span class="palabra"><span>a</span></span>{" "}<span class="palabra"><span>cuatro</span></span>{" "}<span class="hero-salto" aria-hidden="true"></span><span class="palabra"><span>mil</span></span>{" "}<span class="palabra palabra--fin"><span>metros</span></span>
     </h1>
-    <p class="hero-entrada">
-      Café de especialidad boliviano en el casco histórico de Potosí. Aquí el agua hierve a unos 87 °C, y cada receta está ajustada a eso.
-    </p>
-    <div class="hero-acciones">
-      <a class="boton boton--cobre" href="#carta">Ver la carta</a>
-      <button class="boton boton--linea" type="button" data-abrir-reserva>Reservar mesa</button>
+
+    <div class="hero-halo" data-escena-halo aria-hidden="true"></div>
+    <!-- El primer fotograma de la escena, mientras se prepara (hero.css). -->
+    <div class="hero-portada" aria-hidden="true"></div>
+    <canvas class="hero-lienzo" data-escena-lienzo aria-hidden="true"></canvas>
+
+    <div class="hero-intro" data-escena-intro>
+      <p class="hero-entrada">
+        Tostamos café de los Yungas en el centro histórico de Potosí. ¿Te apetece un espresso o lo prefieres con leche?
+      </p>
+      <div class="hero-acciones">
+        <a class="boton boton--caramelo" href="#carta">Ver la carta</a>
+        <button class="boton boton--linea" type="button" data-abrir-reserva>Reservar mesa</button>
+      </div>
     </div>
-    <p class="hero-temperatura">
-      <span class="temp-antes" aria-hidden="true">100 °C</span>
-      <span class="temp-cifra"><span data-temperatura aria-hidden="true">87</span><span class="sr">87</span> °C</span>
-      <span class="temp-texto">el punto de ebullición del agua a 4.090 metros, donde preparamos cada taza</span>
-    </p>
+
+    <p class="hero-pista" aria-hidden="true" data-escena-pista>Así lo preparamos<i></i></p>
+
+    <div class="fases">
+      <article class="fase fase--cafe" data-fase="cafe">
+        <Picture src={cafe} {...imagen} sizes="(max-width: 899px) 100vw, 32vw" alt="El café cae de una jarra de cobre a una taza de cerámica" loading="lazy" />
+        <h2 class="fase-titulo"><span class="linea"><span>Espresso</span></span> <span class="linea"><span>de Caranavi</span></span></h2>
+        <p class="fase-texto">Molemos el café un poco más fino para que se noten el cacao amargo y el dulzor de la panela.</p>
+      </article>
+      <article class="fase fase--leche" data-fase="leche">
+        <Picture src={leche} {...imagen} sizes="(max-width: 899px) 100vw, 32vw" alt="La leche dibuja una rosetta sobre la crema del café" loading="lazy" />
+        <h2 class="fase-titulo"><span class="linea"><span>Leche con</span></span> <span class="linea"><span>espuma fina</span></span></h2>
+        <p class="fase-texto">A unos 60 °C, la leche queda dulce y cremosa. La vertemos despacio para dibujar la hoja.</p>
+      </article>
+      <article class="fase fase--final" data-fase="final">
+        <Picture src={final} {...imagen} sizes="(max-width: 899px) 100vw, 32vw" alt="Un capuchino con una rosetta de leche, visto desde arriba" loading="lazy" />
+        <h2 class="fase-titulo"><span class="linea"><span>{capuchino.nombre.split(" ")[0]}</span></span> <span class="linea"><span>{capuchino.nombre.split(" ").slice(1).join(" ")}</span></span></h2>
+        <p class="fase-texto">{capuchino.descripcion}</p>
+        <p class="fase-precio">Bs {capuchino.precio}</p>
+        <div class="hero-acciones fase-acciones">
+          <a class="boton boton--caramelo" href="#carta">Ver la carta</a>
+          <button class="boton boton--linea" type="button" data-abrir-reserva>Reservar mesa</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="altimetro" data-altimetro>
+      <p class="altimetro-cifra">
+        <span class="altimetro-grados"><span data-temperatura aria-hidden="true">87</span><span class="sr">87</span> °C</span>
+        <span class="altimetro-metros" aria-hidden="true"><span data-metros>4.090</span> m</span>
+      </p>
+      <p class="altimetro-texto">Temperatura de ebullición del agua en Potosí, a 4.090 metros.</p>
+      <ol class="altimetro-regla" aria-hidden="true">
+        <li class="altimetro-marcas">{Array.from({ length: 25 }, () => <i />)}</li>
+        {lugares.map((l) => <li style={`--en: ${l.metros / 4090}`} data-lugar={l.metros}>{l.nombre}</li>)}
+        <li class="altimetro-aguja" data-aguja></li>
+      </ol>
+    </div>
+    <div class="hero-telon" aria-hidden="true" data-escena-telon></div>
   </div>
 </section>

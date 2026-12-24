@@ -1,27 +1,28 @@
 ---
 import { Picture, getImage } from "astro:assets";
 import { galeria } from "../data/fotos";
+import Derrame from "./Derrame.astro";
 
 // Galería: cuatro fotos en mosaico. Cada una es un botón que abre el visor
 // (src/scripts/visor.ts): anterior y siguiente con botones, flechas o
-// deslizando, cierre con Escape o con el botón visible. Sin zoom, miniaturas
-// ni transiciones animadas entre la foto y el visor: eso queda para
-// Professional. Sin JavaScript, cada foto enlaza a su versión grande.
+// deslizando, cierre con Escape o con el botón visible. La foto crece desde su
+// sitio en el mosaico. Sin JavaScript, cada foto enlaza a su versión grande.
 const grandes = await Promise.all(
   galeria.map((f) => getImage({ src: f.src, widths: [960, 1440, 2000], format: "webp", quality: 76 })),
 );
 ---
 
-<section class="seccion galeria" id="galeria" aria-labelledby="galeria-titulo">
+<section class="seccion galeria clara kraft" id="galeria" aria-labelledby="galeria-titulo">
+  <Derrame tipo="sube" color="var(--fondo)" />
   <div class="contenedor">
     <div class="seccion-cabeza">
-      <h2 id="galeria-titulo" class="titulo-2" data-revelar="subir">La casa, de cerca</h2>
-      <p data-revelar="subir">Elige una foto para verla en grande.</p>
+      <h2 id="galeria-titulo" class="galeria-titulo" data-letras>La barra de&nbsp;cerca</h2>
+      <p data-revelar="subir">Abre una foto para verla en detalle.</p>
     </div>
     <ul class="mosaico">
       {
         galeria.map((f, i) => (
-          <li class={`mosaico-${i + 1}`} data-revelar={["desde-izquierda", "desde-arriba", "desde-derecha", "desde-abajo"][i]} style={`--i: ${i}`}>
+          <li class={`mosaico-${i + 1}`} data-pieza={i}>
             <a
               class="mosaico-boton"
               href={grandes[i]!.src}
@@ -29,13 +30,15 @@ const grandes = await Promise.all(
               data-grande={grandes[i]!.src}
               data-srcset={grandes[i]!.srcSet.attribute}
               data-alt={f.alt}
+              data-ancho={f.src.width}
+              data-alto={f.src.height}
               aria-label={`Ampliar: ${f.alt}`}
             >
               <Picture
                 src={f.src}
                 formats={["avif", "webp"]}
-                widths={[480, 720, 960, 1200]}
-                sizes={i === 0 || i === 2 ? "(max-width: 899px) 100vw, 40vw" : "(max-width: 899px) 50vw, 25vw"}
+                widths={[480, 720, 960, 1280, 1800]}
+                sizes={["(max-width: 899px) 104vw, 62vw", "(max-width: 899px) 60vw, 30vw", "(max-width: 899px) 76vw, 30vw", "(max-width: 899px) 68vw, 34vw"][i]}
                 alt=""
                 loading="lazy"
                 decoding="async"

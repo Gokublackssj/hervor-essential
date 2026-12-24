@@ -1,0 +1,14 @@
+---
+import { carta } from "../data/carta";
+// Una banda de caramelo con la carta escrita en grande, que corre con el
+// scroll (más deprisa si se baja deprisa). Es decoración: los productos ya
+// están en la carta.
+const nombres = carta.map((c) => c.productos[0]!.nombre.split(" ").slice(0, 2).join(" ").replace(/ (de|del)$/, ""));
+const lista = [...nombres, ...nombres];
+---
+
+<div class="banda" aria-hidden="true" data-banda>
+  <p class="banda-tira" data-banda-tira>
+    {lista.map((n) => <span>{n}<i /></span>)}
+  </p>
+</div>

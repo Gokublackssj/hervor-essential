@@ -20,8 +20,9 @@ export function iniciarMenu() {
   menu.querySelectorAll<HTMLAnchorElement>("a[href^='#']").forEach((enlace) =>
     enlace.addEventListener("click", () => menu.close()),
   );
-  // En fase de captura, para que el menú se cierre antes de que se abra la reserva.
-  menu.querySelector("[data-abrir-reserva]")?.addEventListener("click", () => menu.close(), { capture: true });
+  // En fase de captura, para que el menú se cierre antes de que se abra la reserva
+  // o salga un aviso, que quedaría debajo.
+  menu.querySelectorAll("[data-abrir-reserva], [data-demo]").forEach((b) => b.addEventListener("click", () => menu.close(), { capture: true }));
 
   matchMedia("(min-width: 960px)").addEventListener("change", (e) => {
     if (e.matches && menu.open) menu.close();

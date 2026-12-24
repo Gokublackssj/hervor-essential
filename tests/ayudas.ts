@@ -17,8 +17,11 @@ export const test = base.extend<{ errores: string[] }>({
 
 export { expect };
 
-/** Abre la página y espera a que sus scripts hayan cargado. */
+/** Abre la página y espera a que sus scripts hayan cargado. Sin la escena 3D
+ *  salvo que se pida (escena.spec.ts): si no, el resultado dependería de si el
+ *  equipo tiene GPU. */
 export async function abrir(page: Page, consulta = "") {
+  if (!consulta.includes("escena=")) consulta += `${consulta ? "&" : "?"}escena=no`;
   await page.goto(consulta);
   await expect(page.locator("html")).toHaveAttribute("data-listo", "");
 }

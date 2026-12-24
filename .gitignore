@@ -10,3 +10,9 @@ playwright-report/
 .env
 .env.*
 *.log
+
+# Capturas y mediciones locales
+capturas/
+
+# Originales descargados (HDRI, texturas) antes de optimizar
+.recursos/

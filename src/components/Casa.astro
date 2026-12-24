@@ -1,36 +1,81 @@
 ---
-import { Picture } from "astro:assets";
+import { Picture, getImage } from "astro:assets";
 import { fotos } from "../data/fotos";
+import Derrame from "./Derrame.astro";
+import Granos from "./Granos.astro";
+
+// La sala llena la pantalla. En un móvil de pie solo se ve su tercio central: se
+// pide ya recortada, a todo su alto, y así llega nítida y pesa menos.
+const formatos = ["avif", "webp"] as const;
+const [apaisada, dePie] = await Promise.all(
+  [
+    { widths: [640, 960, 1280, 1800, 2400] },
+    { widths: [500, 750, 1000], width: 1000, height: 1600, fit: "cover" },
+  ].map((medidas) => Promise.all(formatos.map((format) => getImage({ src: fotos.casa, format, quality: 68, ...medidas })))),
+);
+const { src: salaJpg } = await getImage({ src: fotos.casa, format: "jpg", width: 1280, quality: 68 });
 ---
 
-<!-- La casa: la foto ancha de la sala y el texto montado sobre su borde
-     inferior (un desplazamiento, no una tarjeta más en fila). -->
-<section class="seccion casa" id="la-casa" aria-labelledby="casa-titulo">
+<!-- La casa: la foto de la sala se abre hasta llenar la pantalla mientras el
+     título cruza por encima; después, la barra (el espresso cayendo) y el texto. -->
+<section class="casa" id="la-casa" aria-labelledby="casa-titulo">
+  <div class="casa-pantalla" data-casa-pantalla>
+    <div class="casa-fija">
+      <!-- Tres cajas: al moverse una contra otra recortan la foto como una
+           puerta en arco, sin volver a pintarla (src/scripts/secciones.ts). -->
+      <figure class="casa-foto" data-casa-foto>
+        <div><div class="casa-foto-dentro">
+        <picture>
+          {dePie!.map((f, i) => <source media="(max-aspect-ratio: 3/5)" srcset={f.srcSet.attribute} sizes="70vh" type={`image/${formatos[i]}`} />)}
+          {apaisada!.map((f, i) => <source srcset={f.srcSet.attribute} sizes="max(115vw, 165vh)" type={`image/${formatos[i]}`} />)}
+          <img
+            src={salaJpg}
+            width={fotos.casa.width}
+            height={fotos.casa.height}
+            alt="La mesa larga de madera bajo dos lámparas de papel, junto a una ventana con reja"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        </div></div>
+      </figure>
+      <h2 id="casa-titulo" class="casa-titulo">
+        <span data-casa-linea="1">¿En la mesa</span>
+        <span data-casa-linea="-1">o en la barra?</span>
+      </h2>
+    </div>
+  </div>
+
+  <div class="casa-interior clara">
+  <Derrame tipo="sube" color="var(--vainilla)" />
+  <i class="mapa" data-capa="-0.12" aria-hidden="true"></i>
   <div class="contenedor casa-grid">
-    <figure class="casa-foto" data-revelar="desde-izquierda">
-      <div class="marco" data-profundidad="0.08">
+    <Granos sitios={[{ x: 45, y: 6, t: 4.2, z: 0.5, g: 0, r: 20 }, { x: 39, y: 72, t: 2.4, z: -0.5, g: 2, r: -40 }, { x: 96, y: 88, t: 7.5, z: 1, g: 3 }]} />
+    <figure class="foto casa-barra">
+      <i class="foto-hoja" data-capa="-0.07" aria-hidden="true"></i>
+      <div class="foto-corte" data-revelar="desde-abajo"><div class="marco" data-dentro>
         <Picture
-          src={fotos.casa}
+          src={fotos.hero}
           formats={["avif", "webp"]}
-          widths={[640, 960, 1280, 1800]}
-          sizes="(max-width: 899px) 100vw, 66vw"
-          alt="La mesa larga de madera bajo dos lámparas de papel, junto a una ventana con reja"
+          widths={[480, 720, 960, 1280]}
+          sizes="(max-width: 899px) 78vw, 36vw"
+          alt="Un espresso cayendo del portafiltro a un vaso de vidrio, en la penumbra de la barra"
           loading="lazy"
           decoding="async"
-          quality={68}
+          quality={70}
         />
-      </div>
+      </div></div>
     </figure>
-    <div class="casa-texto" data-revelar="subir">
-      <h2 id="casa-titulo" class="titulo-2">Una casona, una mesa larga</h2>
-      <p>
-        Hervor ocupa la planta baja de una casa del casco histórico: muros gruesos, ventanas con reja y una mesa de madera donde se sientan juntos quienes no se conocen. La barra está a la vista, para que veas cómo se prepara cada taza.
+    <div class="casa-texto" data-capa="0.05">
+      <p class="casa-relato" data-lectura>
+        Estamos en la planta baja de una casa antigua del centro. Elige un sitio junto a la ventana o acércate a la barra para ver cómo sale tu espresso.
       </p>
-      <ul class="casa-datos">
-        <li><strong>Barra abierta.</strong> Cada preparación se hace delante de ti.</li>
-        <li><strong>Mesa para catorce</strong> y seis mesas pequeñas junto a las ventanas.</li>
-        <li><strong>Tostado propio</strong> en lotes pequeños, dos veces por semana.</li>
+      <ul class="casa-datos" data-revelar="lista">
+        <li style="--i: 0"><strong>¿Te gusta el café con cuerpo?</strong> Pregúntanos qué pedir.</li>
+        <li style="--i: 1"><strong>Una mesa para catorce</strong> y seis mesas pequeñas.</li>
+        <li style="--i: 2"><strong>Tostamos aquí</strong> dos veces por semana.</li>
       </ul>
     </div>
+  </div>
   </div>
 </section>

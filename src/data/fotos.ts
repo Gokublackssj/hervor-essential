@@ -1,17 +1,18 @@
 import type { ImageMetadata } from "astro";
-import hero from "../assets/fotos/hero.jpg";
-import casa from "../assets/fotos/casa.jpg";
-import grano from "../assets/fotos/historia-grano.jpg";
-import oficio from "../assets/fotos/historia-oficio.jpg";
-import vapor from "../assets/fotos/galeria-vapor.jpg";
-import dos from "../assets/fotos/galeria-dos.jpg";
-import chemex from "../assets/fotos/galeria-chemex.jpg";
-import saco from "../assets/fotos/galeria-saco.jpg";
-import visita from "../assets/fotos/visita.jpg";
+import hero from "../assets/fotos/viradas/hero.jpg";
+import casa from "../assets/fotos/viradas/casa.jpg";
+import grano from "../assets/fotos/viradas/historia-grano.jpg";
+import oficio from "../assets/fotos/viradas/historia-oficio.jpg";
+import vapor from "../assets/fotos/viradas/galeria-vapor.jpg";
+import dos from "../assets/fotos/viradas/galeria-dos.jpg";
+import chemex from "../assets/fotos/viradas/galeria-chemex.jpg";
+import saco from "../assets/fotos/viradas/galeria-saco.jpg";
+import visita from "../assets/fotos/viradas/visita.jpg";
 
 // Fotografías de Unsplash ("Free to use under the Unsplash License",
 // comprobado en la página de cada una). Ninguna muestra el negocio: es un
-// negocio ficticio. Créditos completos en CREDITS.md y en el pie.
+// negocio ficticio. Créditos completos en CREDITS.md y en el pie. Se usan las
+// versiones viradas a la escala de color de la marca (tools/identidad.mjs).
 export const fotos = { hero, casa, grano, oficio, visita };
 
 export type FotoGaleria = { src: ImageMetadata; alt: string; encuadre?: string };
@@ -27,7 +28,7 @@ export type Credito = { uso: string; autor: string; perfil: string; foto: string
 
 // El orden es el de la página.
 export const creditos: Credito[] = [
-  { uso: "Portada", autor: "Cemrecan Yurtman", perfil: "cmrcn_", foto: "XXLXQYrKuqo" },
+  { uso: "La casa: la barra", autor: "Cemrecan Yurtman", perfil: "cmrcn_", foto: "XXLXQYrKuqo" },
   { uso: "La casa", autor: "Elist Nguyen", perfil: "hieuanhcauam", foto: "YISEqk2Zbq4" },
   { uso: "Carta: espresso", autor: "Nathan Dumlao", perfil: "nate_dumlao", foto: "QxL6R8_bQ_4" },
   { uso: "Carta: con leche", autor: "Ahmet Yüksek", perfil: "ahmetyuksek", foto: "bhbirk_C4-w" },

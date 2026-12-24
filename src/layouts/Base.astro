@@ -1,7 +1,16 @@
 ---
-import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import "../styles/global.css";
+import letraTitular from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url";
+import letraTexto from "@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url";
+import portada from "../assets/escena/portada.webp?url";
+import portadaVertical from "../assets/escena/portada-vertical.webp?url";
+import entorno from "../assets/escena/entorno.webp?url";
+import sello from "../assets/escena/sello.webp?url";
+import mesaColor from "../assets/escena/mesa-color.webp?url";
+import mesaNormal from "../assets/escena/mesa-normal.webp?url";
+import mesaArm from "../assets/escena/mesa-arm.webp?url";
 
 interface Props {
   title: string;
@@ -9,6 +18,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const texturas = [entorno, sello, mesaColor, mesaNormal, mesaArm];
 const favicon = `${import.meta.env.BASE_URL}favicon.svg`.replace(/\/{2,}/g, "/");
 ---
 
@@ -21,8 +31,12 @@ const favicon = `${import.meta.env.BASE_URL}favicon.svg`.replace(/\/{2,}/g, "/")
     <meta name="description" content={description} />
     <!-- Demo de un negocio ficticio: no debe aparecer en buscadores. -->
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="theme-color" content="#130F0C" />
+    <meta name="theme-color" content="#20140F" />
     <meta name="color-scheme" content="dark" />
+    <!-- Las dos fuentes de la portada, antes de que las descubra el CSS: el texto
+         no cambia de tamaño después de pintarse. -->
+    <link rel="preload" as="font" type="font/woff2" href={letraTitular} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={letraTexto} crossorigin />
     <link rel="icon" href={favicon} type="image/svg+xml" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -31,13 +45,41 @@ const favicon = `${import.meta.env.BASE_URL}favicon.svg`.replace(/\/{2,}/g, "/")
          el visitante no pidió reducir el movimiento (y entonces el contenido
          puede empezar oculto, esperando su revelado). Si los scripts de la
          página no llegan en 4 s, se quita "motion" y todo queda visible. -->
-    <script is:inline>
+    <script is:inline define:vars={{ portada, portadaVertical, texturas }}>
       (function () {
         var raiz = document.documentElement;
         raiz.classList.add("js");
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) raiz.classList.add("motion");
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          raiz.classList.add("motion");
+          // "escena-3d": la portada será la escena. Se decide antes de pintar
+          // para que la página no cambie de alto después. Aquí no se crea un
+          // contexto de prueba (detenía la página unas 4 décimas): si la escena
+          // no puede arrancar, src/scripts/escena.ts vuelve a las fotos.
+          // ?escena=si la fuerza y ?escena=no la quita.
+          var pide = (location.search.match(/[?&]escena=(si|no)/) || [])[1];
+          var ahorra = navigator.connection && navigator.connection.saveData;
+          if (window.WebGL2RenderingContext && pide !== "no" && (pide === "si" || !ahorra)) {
+            raiz.classList.add("escena-3d");
+            // Lo del primer fotograma se pide ya, sin esperar a los scripts.
+            var pedir = function (url, como, prioridad) {
+              var l = document.createElement("link");
+              l.rel = "preload";
+              l.as = como;
+              l.href = url;
+              l.fetchPriority = prioridad;
+              if (prioridad === "low") l.crossOrigin = "anonymous";
+              document.head.append(l);
+            };
+            pedir(matchMedia("(max-aspect-ratio: 1/1)").matches ? portadaVertical : portada, "image", "high");
+            texturas.forEach(function (t, i) {
+              pedir(t, i ? "image" : "fetch", "low");
+            });
+          }
+        }
         setTimeout(function () {
-          if (!raiz.hasAttribute("data-listo")) raiz.classList.remove("motion");
+          if (raiz.hasAttribute("data-listo")) return;
+          raiz.classList.remove("js", "motion", "escena-3d");
+          raiz.setAttribute("data-fondos", "");
         }, 4000);
       })();
     </script>

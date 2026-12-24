@@ -10,7 +10,11 @@ export function abrirModal(dialogo: HTMLDialogElement) {
   salidas.get(dialogo)?.();
   document.documentElement.classList.add("con-modal");
   dialogo.classList.remove("saliendo");
-  if (!dialogo.open) dialogo.showModal();
+  if (!dialogo.open) {
+    // Cancela el desplazamiento suave pendiente antes de que el diálogo tome el foco.
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+    dialogo.showModal();
+  }
 }
 
 export function cerrarModal(dialogo: HTMLDialogElement) {
@@ -53,6 +57,7 @@ export function prepararModal(dialogo: HTMLDialogElement, alCerrar?: () => void)
     if (e.target === dialogo) cerrarModal(dialogo);
   });
   dialogo.addEventListener("close", () => {
+    if (dialogo.open) return;
     if (!document.querySelector("dialog[open]")) document.documentElement.classList.remove("con-modal");
     alCerrar?.();
   });

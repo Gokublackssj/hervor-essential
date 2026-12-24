@@ -1,107 +1,128 @@
 ---
-import { Picture } from "astro:assets";
-import { carta } from "../data/carta";
+import { Image, Picture, getImage } from "astro:assets";
+import { carta, enLineas, type Producto } from "../data/carta";
+import Derrame from "./Derrame.astro";
+import Granos from "./Granos.astro";
 
-// La carta: pestañas accesibles (role="tablist"; flechas, Inicio y Fin) que
-// cambian la foto, la nota sobre la altura y los cuatro productos con sus
-// precios (src/scripts/carta.ts). Sin JavaScript se ven las cuatro categorías
-// seguidas y las pestañas se ocultan.
+// La carta es un escenario: el producto elegido, en grande, con su nombre, su
+// descripción y su precio; debajo, en arco, los demás de su categoría. Al
+// elegir otro, vuela desde el arco hasta el centro (src/scripts/carta.ts). Las
+// categorías son pestañas accesibles. Sin JavaScript se ven las cuatro
+// categorías seguidas, con sus descripciones, y el escenario se oculta.
 const precio = (bs: number) => `Bs ${bs}`;
+const productos = carta.flatMap((c) => c.productos);
+const grandes = Object.fromEntries(
+  await Promise.all(productos.map(async (p) => [p.id, await getImage({ src: p.imagen, widths: [480, 720, 960, 1280], format: "webp", quality: 82 })] as const)),
+);
+const primero = productos[0]!;
+// La luz, como canales: el halo la usa con distinta opacidad.
+const canales = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
+/** Cómo se posa un producto en la mesa (carta.css). */
+const posado = (p: Producto) => `--pie:${p.apoyo[0]};--base:${p.apoyo[1]};--centro:${p.apoyo[2]};--escala:${p.escala ?? 1}`;
+// Lado de la foto en el escenario (carta.css): manda el alto de la pantalla.
+const TAMANOS = "(max-width: 899px) min(125vw, 66svh), min(50vw, 74svh)";
 ---
 
-<section class="seccion carta" id="carta" aria-labelledby="carta-titulo">
-  <div class="contenedor">
-    <div class="seccion-cabeza">
-      <h2 id="carta-titulo" class="titulo-2" data-revelar="subir">La carta</h2>
-      <p data-revelar="subir">
-        Dieciséis preparaciones, cada una ajustada a la altura. Precios en bolivianos.
-        <span class="nota-demo">Productos y precios ficticios de demostración.</span>
-      </p>
+<section class="carta" id="carta" aria-labelledby="carta-titulo" data-cartel>
+  <Derrame tipo="cae" color="var(--vainilla)" />
+
+  <!-- El ambiente: la foto de la categoría, muy tenue y desenfocada. -->
+  <div class="carta-fotos" aria-hidden="true">
+    {
+      carta.map((c, i) => (
+        <div class:list={["carta-foto", { "es-activa": i === 0 }]} data-foto={c.id}>
+          <Picture src={c.foto} formats={["avif", "webp"]} widths={[320, 480]} sizes="480px" alt="" loading="lazy" decoding="async" quality={50} />
+        </div>
+      ))
+    }
+  </div>
+  <!-- Dos luces que se relevan: fundir una con otra no repinta nada. -->
+  <div class="cartel-halo" aria-hidden="true" data-cartel-halo><i class="es-activa" style={`--luz: ${canales(primero.luz)}`}></i><i></i></div>
+  <Granos sitios={[{ x: 3, y: 40, t: 7, z: 0.9, g: 4, r: 30 }, { x: 49, y: 13, t: 3, z: 0.3, g: 2 }, { x: 90, y: 60, t: 4.4, z: 0.6, g: 0, r: 70 }, { x: 73, y: 24, t: 2, z: -0.4, g: 3, r: 10 }]} />
+
+  <div class="contenedor carta-cuerpo">
+    <div class="carta-cabeza">
+      <h2 id="carta-titulo" class="carta-titulo" data-letras>La carta</h2>
+      <p class="carta-nota">Precios en bolivianos.</p>
+      <div class="carta-pestanas" role="tablist" aria-label="Categorías de la carta">
+        {
+          carta.map((c, i) => (
+            <button class="pestana" type="button" role="tab" id={`pestana-${c.id}`} aria-controls={`panel-${c.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-pestana={c.id}>
+              {c.nombre}
+            </button>
+          ))
+        }
+        <span class="pestana-indicador" aria-hidden="true" data-indicador></span>
+      </div>
     </div>
 
-    <div class="carta-pestanas" role="tablist" aria-label="Categorías de la carta" data-revelar="subir">
+    <div class="cartel" data-cartel-escenario>
+      <p class="sr" role="status" data-cartel-voz></p>
+      <p class="cartel-nombre" aria-hidden="true" data-cartel-nombre><span>{enLineas(primero.nombre)}</span></p>
+      <!-- La mesa donde se posa el producto. -->
+      <div class="cartel-mesa" aria-hidden="true"><i></i></div>
+      <div class="cartel-centro" data-cartel-centro>
+        <!-- Grabado en la mesa, alrededor del producto: gira con cada cambio. -->
+        <div class="cartel-aro" aria-hidden="true"><div>
+          <svg class="cartel-anillo" viewBox="0 0 400 400" data-cartel-anillo>
+            <defs><path id="anillo" d="M200 200m-190 0a190 190 0 1 0 380 0a190 190 0 1 0-380 0" /></defs>
+            <text><textPath href="#anillo" textLength="1186">hecho para la altura ° agua a 87 grados ° Potosí, 4.090 m °</textPath></text>
+          </svg>
+        </div></div>
+        <div class="cartel-plato" data-cartel-plato style={posado(primero)}>
+          <img src={grandes[primero.id]!.src} srcset={grandes[primero.id]!.srcSet.attribute} sizes={TAMANOS} width={primero.imagen.width} height={primero.imagen.height} alt={primero.alt} loading="lazy" decoding="async" />
+        </div>
+      </div>
+      <div class="cartel-ficha">
+        <p class="cartel-desc" data-cartel-desc>{primero.descripcion}</p>
+        <p class="cartel-precio"><span aria-hidden="true">Bs </span><span data-cartel-precio>{primero.precio}</span></p>
+        <button class="boton boton--caramelo" type="button" data-abrir-reserva>Reservar mesa</button>
+        <div class="cartel-pasos">
+          <button class="icono-boton" type="button" aria-label="Producto anterior" data-cartel-paso="-1">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M13.5 5 7.5 11l6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <button class="icono-boton" type="button" aria-label="Producto siguiente" data-cartel-paso="1">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="m8.5 5 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="carta-paneles">
       {
         carta.map((c, i) => (
-          <button
-            class="pestana"
-            type="button"
-            role="tab"
-            id={`pestana-${c.id}`}
-            aria-controls={`panel-${c.id}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-            data-pestana={c.id}
-          >
-            {c.nombre}
-          </button>
-        ))
-      }
-      <span class="pestana-indicador" aria-hidden="true" data-indicador></span>
-    </div>
-
-    <div class="carta-cuerpo">
-      <!-- Las cuatro fotos, apiladas; la de la categoría elegida se funde encima. -->
-      <div class="carta-fotos" data-revelar="desde-abajo">
-        {
-          carta.map((c, i) => (
-            <div class:list={["carta-foto", { "es-activa": i === 0 }]} data-foto={c.id}>
-              <Picture
-                src={c.foto}
-                formats={["avif", "webp"]}
-                widths={[480, 720, 960]}
-                sizes="(max-width: 899px) 100vw, 40vw"
-                alt={c.alt}
-                loading="lazy"
-                decoding="async"
-                quality={68}
-                style={c.encuadre ? `object-position: ${c.encuadre}` : undefined}
-              />
-            </div>
-          ))
-        }
-      </div>
-
-      <div class="carta-paneles" data-revelar="cascada">
-        {
-          carta.map((c, i) => (
-            <div
-              class="carta-panel"
-              role="tabpanel"
-              id={`panel-${c.id}`}
-              aria-labelledby={`pestana-${c.id}`}
-              tabindex="0"
-              hidden={i !== 0}
-              data-panel={c.id}
-            >
-              <h3 class="carta-panel-titulo">{c.nombre}</h3>
-              <ul class="productos">
-                {c.productos.map((p, j) => (
-                  <li class="producto" style={`--i: ${j}`}>
-                    <span class="producto-nombre">{p.nombre}</span>
+          <div class="carta-panel" role="tabpanel" id={`panel-${c.id}`} aria-labelledby={`pestana-${c.id}`} data-panel={c.id}>
+            <h3 class="carta-panel-titulo">{c.nombre}</h3>
+            <ul class="productos">
+              {c.productos.map((p, j) => (
+                <li class="producto" style={`--i:${j};${posado(p)}`}>
+                  <button
+                    class="producto-boton"
+                    disabled
+                    type="button"
+                    aria-pressed={i === 0 && j === 0 ? "true" : "false"}
+                    data-producto={p.id}
+                    data-luz={canales(p.luz)}
+                    data-escala={p.escala ?? 1}
+                    data-apoyo={p.apoyo.join()}
+                    data-src={grandes[p.id]!.src}
+                    data-srcset={grandes[p.id]!.srcSet.attribute}
+                    data-ancho={p.imagen.width}
+                    data-alto={p.imagen.height}
+                    data-alt={p.alt}
+                  >
+                    <span class="producto-foto"><Image src={p.imagen} widths={[128, 256]} sizes="112px" format="webp" quality={78} alt="" loading="lazy" decoding="async" /></span>
+                    <span class="producto-nombre">{enLineas(p.nombre)}</span>
                     <span class="producto-precio">{precio(p.precio)}</span>
                     <span class="producto-desc">{p.descripcion}</span>
-                  </li>
-                ))}
-              </ul>
-              <p class="carta-altura" style="--i: 4">
-                <span class="carta-altura-cifra" aria-hidden="true">87°</span>
-                {c.altura}
-              </p>
-            </div>
-          ))
-        }
-      </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p class="carta-altura">{c.altura}</p>
+          </div>
+        ))
+      }
     </div>
   </div>
-  <noscript>
-    <style>
-      .carta-pestanas,
-      .carta-fotos .carta-foto:not(:first-child) {
-        display: none;
-      }
-      .carta-panel[hidden] {
-        display: block;
-      }
-    </style>
-  </noscript>
 </section>

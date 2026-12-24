@@ -1,0 +1,28 @@
+---
+// El borde líquido entre dos secciones: el color de la sección de arriba gotea
+// sobre la siguiente («cae») o el de esta sube en una ola sobre la anterior
+// («sube»). Se mueve con el scroll (src/scripts/secciones.ts), siempre a tamaño
+// real: la ola asoma, con tres curvas de nivel por encima, desde detrás de su sección y cada gota baja dentro de su
+// ranura. Estirarlas obligaba a repintarlas y las dejaba borrosas.
+interface Props {
+  tipo: "cae" | "sube";
+  /** Color, como variable o valor. */
+  color: string;
+}
+const { tipo, color } = Astro.props;
+// Cada gota: posición, ancho y largo en unidades del dibujo.
+const gotas = [[4, 7, 46], [15, 5, 24], [24, 9, 78], [37, 5, 34], [47, 6, 18], [57, 10, 62], [70, 5, 28], [79, 7, 92], [92, 6, 40]] as const;
+---
+
+{
+  tipo === "sube" ? (
+    <svg class="derrame derrame--sube" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" data-derrame="sube" style={`color:${color}`}>
+      <path d="M0 122V70C120 28 236 22 372 54S640 112 796 78s236-76 372-64 206 40 272 34v74Z" fill="currentColor" />
+      {[[-17, 0.7], [-35, 0.4], [-56, 0.2]].map(([y, o]) => <path d="M0 70C120 28 236 22 372 54S640 112 796 78s236-76 372-64 206 40 272 34" transform={`translate(0 ${y})`} fill="none" stroke="currentColor" stroke-width="2.5" opacity={o} />)}
+    </svg>
+  ) : (
+    <div class="derrame derrame--cae" aria-hidden="true" data-derrame="cae" style={`color:${color}`}>
+      {gotas.map(([x, a, l]) => <span style={`--x:${x}%;--a:${a};--l:${l}`}><b><i /></b></span>)}
+    </div>
+  )
+}

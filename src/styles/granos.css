@@ -1,0 +1,40 @@
+/* Granos sueltos: decoración entre secciones, movida con el scroll. Siempre
+   por detrás del contenido: nunca tapan un texto. */
+.granos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.grano {
+  position: absolute;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+}
+
+.motion .grano {
+  will-change: transform;
+}
+
+/* Las secciones que los llevan recortan solo a los lados. */
+.casa-interior,
+.carta,
+.historia,
+.pie {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+@media (max-width: 899px) {
+  .grano {
+    scale: 0.65;
+  }
+
+  /* Sin márgenes libres, los del fondo quedarían siempre bajo un párrafo. */
+  .grano--lejos,
+  .carta .grano:nth-child(3) {
+    display: none;
+  }
+}

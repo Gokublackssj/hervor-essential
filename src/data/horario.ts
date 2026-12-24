@@ -31,3 +31,13 @@ export const hhmm = (min: number) => `${Math.floor(min / 60)}:${String(min % 60)
 // Dirección inventada: no corresponde a ninguna calle real y no enlaza a un
 // mapa. El teléfono tampoco es real y no se marca.
 export const direccion = { calle: "Calle de los Tostadores 87", zona: "Casco histórico, Potosí, Bolivia" };
+
+// WhatsApp, Instagram y Facebook (Redes.astro). Hervor no tiene cuentas y no se
+// inventan: podrían ser de otra persona. Con una `url` (por ejemplo,
+// https://wa.me/591…), cada una pasa a ser un enlace.
+export type Red = { id: "whatsapp" | "instagram" | "facebook"; nombre: string; url: string };
+export const redes: Red[] = [
+  { id: "whatsapp", nombre: "WhatsApp", url: "" },
+  { id: "instagram", nombre: "Instagram", url: "" },
+  { id: "facebook", nombre: "Facebook", url: "" },
+];

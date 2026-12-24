@@ -1,15 +1,17 @@
-// Movimiento de toda la página, con CSS y unas pocas líneas de JavaScript.
+// Movimiento general de la página, con CSS y unas pocas líneas de JavaScript.
 //
 // - Revelados: cada [data-revelar] recibe .es-visible la primera vez que entra
-//   en pantalla; movimiento.css define cada tipo (subir, desde un lado, la
-//   lámpara, las barras, las filas del horario).
-// - Profundidad: [data-profundidad] se desplaza un poco al hacer scroll y
-//   [data-acercar] se acerca mientras se lee. Solo desde 900 px de ancho.
-// - Cabecera: se oculta al bajar y vuelve al subir.
-// - La temperatura del hero baja una vez de 100 a 87 °C.
+//   en pantalla; movimiento.css define cada tipo (subir, desde un lado, las
+//   listas, las filas del horario).
+// - Navegación: la pastilla sigue a la sección que se lee y, en el móvil, la
+//   cápsula se oculta al bajar y vuelve al subir.
+// - Lo que va ligado al scroll en cada sección está en secciones.ts, y la
+//   portada 3D, en escena.ts.
 //
 // Con movimiento reducido (html sin .motion), todo está visible desde el
-// principio y nada se mueve: este archivo solo deja la cabecera funcionando.
+// principio y nada se mueve: este archivo solo deja la navegación funcionando.
+
+import { iniciarSecciones } from "./secciones";
 
 const raiz = document.documentElement;
 const conMovimiento = () => raiz.classList.contains("motion");
@@ -28,70 +30,26 @@ function revelados() {
         observador.unobserve(entrada.target);
       }
     },
-    { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    // Hacia arriba no hay límite: lo que un scroll muy rápido se salta también
+    // cuenta como visto y no se queda oculto.
+    { rootMargin: "1000000px 0px -10% 0px", threshold: 0.12 },
   );
   elementos.forEach((e) => observador.observe(e));
 }
 
-function profundidad() {
-  const ancho = matchMedia("(min-width: 900px)");
-  const capas = [...document.querySelectorAll<HTMLElement>("[data-profundidad]")];
-  const acercar = [...document.querySelectorAll<HTMLElement>("[data-acercar]")];
-  let pendiente = false;
-
-  const pintar = () => {
-    pendiente = false;
-    const activo = ancho.matches && conMovimiento();
-    const alto = innerHeight;
-    for (const capa of capas) {
-      if (!activo) {
-        capa.style.transform = "";
-        continue;
-      }
-      const r = capa.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > alto + 200) continue;
-      // -1 cuando su centro está abajo del todo, 1 cuando está arriba.
-      const avance = (alto / 2 - (r.top + r.height / 2)) / alto;
-      const factor = Number(capa.dataset.profundidad) || 0.06;
-      capa.style.transform = `translate3d(0, ${(avance * factor * r.height).toFixed(1)}px, 0)`;
-    }
-    for (const el of acercar) {
-      if (!activo) {
-        el.style.transform = "";
-        continue;
-      }
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > alto) continue;
-      const avance = Math.min(1, Math.max(0, (alto - r.top) / (alto + r.height)));
-      el.style.transform = `scale(${(1.14 - avance * 0.14).toFixed(4)})`;
-    }
-  };
-  const pedir = () => {
-    if (!pendiente) {
-      pendiente = true;
-      requestAnimationFrame(pintar);
-    }
-  };
-  addEventListener("scroll", pedir, { passive: true });
-  addEventListener("resize", pedir);
-  ancho.addEventListener("change", pedir);
-  pintar();
-}
-
+/** La cápsula: en el móvil se aparta al bajar y vuelve al subir. Un salto a otra
+ *  sección no es bajar leyendo: al llegar, el menú está a la vista. */
 function cabecera() {
-  const cab = document.querySelector<HTMLElement>("[data-cabecera]");
+  const cab = document.querySelector<HTMLElement>("[data-cabecera] .capsula");
   if (!cab) return;
   let anterior = scrollY;
   let pendiente = false;
   const pintar = () => {
     pendiente = false;
     const y = scrollY;
-    cab.classList.toggle("con-fondo", y > 24);
-    // Oculta al bajar (pasado el primer tramo); visible al subir o arriba del todo.
-    if (Math.abs(y - anterior) > 6) {
-      cab.classList.toggle("oculta", y > anterior && y > 160);
-      anterior = y;
-    }
+    if (Math.abs(y - anterior) <= 6) return;
+    cab.classList.toggle("oculta", y > anterior && y > 160 && y - anterior < innerHeight);
+    anterior = y;
   };
   addEventListener("scroll", () => {
     if (!pendiente) {
@@ -99,45 +57,70 @@ function cabecera() {
       requestAnimationFrame(pintar);
     }
   }, { passive: true });
-  // Con el foco dentro (teclado), la cabecera se queda visible.
+  // Con el foco dentro (teclado), se queda visible.
   cab.addEventListener("focusin", () => cab.classList.remove("oculta"));
-  pintar();
 }
 
-function temperatura() {
-  const cifra = document.querySelector<HTMLElement>("[data-temperatura]");
-  if (!cifra || !conMovimiento()) return;
-  // Empieza cuando termina la entrada del titular (movimiento.css: 1,1 s).
-  const desde = 100;
-  const hasta = 87;
-  const duracion = 1800;
-  cifra.textContent = String(desde);
-  window.setTimeout(() => {
-    const inicio = performance.now();
-    const paso = (t: number) => {
-      const p = Math.min(1, (t - inicio) / duracion);
-      const suave = 1 - Math.pow(1 - p, 3);
-      cifra.textContent = String(Math.round(desde - (desde - hasta) * suave));
-      if (p < 1) requestAnimationFrame(paso);
-      else cifra.closest(".hero-temperatura")?.classList.add("es-final");
-    };
-    requestAnimationFrame(paso);
-  }, 1100);
+/** La pastilla que se desliza hasta la sección que cruza el centro de la
+ *  pantalla. En la portada no hay ninguna marcada. */
+function seccionActiva() {
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  const pastilla = nav?.querySelector<HTMLElement>("[data-nav-indicador]");
+  if (!nav || !pastilla || !("IntersectionObserver" in window)) return;
+  const enlaces = [...nav.querySelectorAll<HTMLAnchorElement>("a")];
+  let activo: HTMLAnchorElement | undefined;
+  const colocar = () => {
+    if (!activo?.offsetWidth) return;
+    pastilla.style.width = `${activo.offsetWidth}px`;
+    pastilla.style.transform = `translateX(${activo.offsetLeft}px)`;
+  };
+  const marcar = (nuevo?: HTMLAnchorElement) => {
+    if (nuevo === activo) return;
+    activo?.removeAttribute("aria-current");
+    // Si estaba escondida, aparece ya en su sitio en lugar de llegar desde lejos.
+    pastilla.classList.toggle("se-desliza", Boolean(activo));
+    activo = nuevo;
+    activo?.setAttribute("aria-current", "location");
+    colocar();
+    pastilla.classList.toggle("es-visible", Boolean(activo));
+  };
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      const e = entradas.find((x) => x.isIntersecting);
+      if (e) marcar(enlaces.find((a) => a.hash === `#${e.target.id}`));
+    },
+    { rootMargin: "-50% 0px -49% 0px" },
+  );
+  for (const s of [document.querySelector("#inicio"), ...enlaces.map((a) => document.querySelector(a.hash))]) if (s) observador.observe(s);
+  new ResizeObserver(colocar).observe(nav);
 }
 
 export function iniciarMovimiento() {
   cabecera();
+  seccionActiva();
   if (!conMovimiento()) return;
   revelados();
-  profundidad();
-  temperatura();
+  // El primer cuadro y los controles no esperan a los efectos del resto de la página.
+  let deshacer: (() => void) | undefined;
+  const montar = () => requestAnimationFrame(() => {
+    if (conMovimiento()) deshacer = iniciarSecciones();
+  });
+  if (raiz.classList.contains("escena-3d") && matchMedia("(max-width: 899px)").matches && !scrollY && !location.hash) {
+    // Dar al primer cuadro 3D prioridad sobre los efectos fuera de pantalla.
+    // Si se baja antes, montar en el acto, incluso con WebGL lento o fallido.
+    const eventos = new AbortController();
+    const iniciar = () => {
+      eventos.abort();
+      montar();
+    };
+    addEventListener("scroll", iniciar, { passive: true, signal: eventos.signal });
+    document.addEventListener("hervor:portada", iniciar, { signal: eventos.signal });
+  } else montar();
   // Si el visitante activa «reducir movimiento» con la página abierta: todo
   // visible y quieto al instante.
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
-    if (!e.matches) return;
+    if (!e.matches || !conMovimiento()) return;
     raiz.classList.remove("motion");
-    document.querySelectorAll<HTMLElement>("[data-profundidad], [data-acercar]").forEach((el) => (el.style.transform = ""));
-    const cifra = document.querySelector<HTMLElement>("[data-temperatura]");
-    if (cifra) cifra.textContent = "87";
+    deshacer?.();
   });
 }

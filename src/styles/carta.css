@@ -1,240 +1,711 @@
 /* -------------------------------------------------
-   La carta
+   La carta: un escenario con el producto elegido
 -------------------------------------------------- */
+
 .carta {
-  padding-top: calc(var(--seccion) + 4rem);
-}
-
-.carta-pestanas {
-  position: relative;
-  display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--linea); /* taste-skill-ignore: línea base de las pestañas */
-  scrollbar-width: none;
-}
-
-.carta-pestanas::-webkit-scrollbar {
-  display: none;
-}
-
-.pestana {
-  flex: none;
-  padding: 0.9rem 1.1rem 1rem;
-  border: 0;
-  background: none;
-  color: var(--crema-2);
-  font: 400 clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem) / 1.1 var(--serif);
-  transition:
-    color 200ms ease,
-    transform 160ms var(--ease-out);
-}
-
-.pestana:first-child {
-  padding-left: 0;
-}
-
-.pestana:hover,
-.pestana[aria-selected="true"] {
-  color: var(--crema);
-}
-
-.pestana:focus-visible {
-  outline-offset: -2px;
-}
-
-.pestana-indicador {
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  width: 0;
-  background: var(--cobre);
-}
-
-.con-indicador .pestana-indicador {
-  transition:
-    transform 380ms var(--ease-out),
-    width 380ms var(--ease-out);
-}
-
-/* Sin el indicador (sin JavaScript), la pestaña activa se subraya sola. */
-.carta-pestanas:not(.con-indicador) .pestana[aria-selected="true"] {
-  text-decoration: underline;
-  text-decoration-color: var(--cobre);
-  text-underline-offset: 0.5em;
-}
-
-.carta-cuerpo {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
+  overflow: clip;
+  background:
+    var(--grano),
+    linear-gradient(to bottom, #150c08, #20130d 45%, #170d08);
 }
 
 .carta-fotos {
-  position: relative;
-  grid-column: 1 / 5;
-  align-self: start;
-  aspect-ratio: 4 / 5;
+  position: absolute;
+  inset: 0;
+  z-index: -3;
   overflow: hidden;
-  border-radius: var(--radio-foto);
-  background: var(--tueste);
+}
+
+/* Funde la foto con el fondo (más barato que una máscara). */
+.carta-fotos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #170d09, rgb(32 20 15 / 0) 40%, #2a190f);
 }
 
 .carta-foto {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(1.05);
-  transition:
-    opacity 600ms ease,
-    transform 1200ms var(--ease-out);
+  transition: opacity 1200ms ease;
 }
 
 .carta-foto.es-activa {
-  opacity: 1;
-  transform: none;
+  opacity: 0.2;
+  will-change: opacity;
 }
 
-.carta-foto img,
-.carta-foto picture {
+/* La foto se sirve muy pequeña: al ampliarla ya sale desenfocada. */
+.carta-foto :is(img, picture) {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.carta-paneles {
-  grid-column: 6 / -1;
+.cartel-halo {
+  position: absolute;
+  top: 50%;
+  left: 58%;
+  z-index: -2;
+  width: max(74vw, 60rem);
+  aspect-ratio: 1;
+  translate: -50% -54%;
 }
 
-.carta-panel:focus-visible {
-  outline-offset: 8px;
+.cartel-halo i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(var(--luz, 0 0 0) / 0.82), rgb(var(--luz, 0 0 0) / 0.34) 42%, rgb(var(--luz, 0 0 0) / 0));
+  opacity: 0;
+}
+
+.cartel-halo .es-activa {
+  opacity: 1;
+}
+
+/* Con «transform», se pinta a tamaño real aunque entre reducido. */
+.motion .cartel-halo i {
+  transition: opacity 600ms ease;
+  will-change: transform, opacity;
+}
+
+/* Mientras el escenario entra, cada pieza viaja en su propia capa. */
+.motion :is(.cartel-halo, .cartel-nombre, .cartel-centro, .cartel-ficha) {
+  will-change: transform;
+}
+
+.carta-cuerpo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(0.75rem, 2.4vh, 2rem);
+  min-height: max(104svh, 46rem);
+  padding-block: clamp(7.5rem, 6vw + 3rem, 11rem) clamp(1.5rem, 3vh, 3rem);
+}
+
+.carta-cabeza {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem 2.5rem;
+  align-items: end;
+}
+
+.carta-titulo {
+  font: condensed 800 var(--paso-titulo) / 0.8 var(--titular);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.carta-nota {
+  color: var(--tinta-2);
+  font-size: var(--paso-nota);
+  line-height: 1.45;
+}
+
+.carta-pestanas {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: rgb(247 234 215 / 0.1);
+}
+
+.pestana {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font: 600 1rem / 1 var(--sans);
+  transition:
+    color 260ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.pestana[aria-selected="true"] {
+  color: var(--espresso);
+}
+
+.pestana-indicador {
+  position: absolute;
+  inset: 0.3rem auto 0.3rem 0;
+  z-index: -1;
+  width: 0;
+  border-radius: 999px;
+  background: var(--caramelo);
+}
+
+.motion .con-indicador .pestana-indicador {
+  transition:
+    transform 560ms var(--ease-cajon),
+    width 560ms var(--ease-cajon);
+}
+
+/* ------------------------------------------------- El escenario */
+.cartel {
+  position: relative;
+  min-height: clamp(20rem, 50svh, 46rem);
+}
+
+.cartel-nombre {
+  position: absolute;
+  top: 50%;
+  left: -0.03em;
+  z-index: 1;
+  width: 50%;
+  font: condensed 800 clamp(4rem, min(12.2vw, 23svh), 13rem) / 0.79 var(--titular);
+  letter-spacing: -0.012em;
+  translate: var(--entrada-x, 0px) -50%;
+}
+
+/* El nombre que se va, mientras sube el nuevo. */
+.cartel-nombre .se-va {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.cartel-nombre .tramo {
+  white-space: nowrap;
+}
+
+.cartel-nombre .es-medio {
+  font-size: 0.84em;
+}
+
+.cartel-nombre .es-largo {
+  font-size: 0.74em;
+}
+
+.cartel-nombre .palabra {
+  padding: 0.04em 0.08em 0.2em 0;
+  margin: -0.04em -0.08em -0.2em 0;
+}
+
+/* En escritorio la parte derecha del nombre pasa por debajo del producto. */
+@media (min-width: 900px) {
+  .cartel-nombre .es-ancho {
+    font-size: 0.84em;
+  }
+  .cartel-nombre .es-largo {
+    font-size: 0.68em;
+  }
+}
+
+/* Misma cascada de letras, compuesta por el navegador sin medir cada glifo. */
+.motion .cartel-nombre .llega .palabra > span {
+  animation: letra-entra 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--orden) * 160ms) backwards;
+}
+
+.motion .cartel-nombre .se-va .palabra > span {
+  animation: letra-sale 300ms cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--orden) * 80ms) forwards;
+}
+
+@keyframes letra-entra {
+  from { transform: translateY(125%); }
+}
+
+@keyframes letra-sale {
+  to { transform: translateY(-130%); }
+}
+
+/* La mesa. Todos los productos se posan en la misma línea: a 0,387 del lado de
+   la foto por debajo del centro, que es donde apoyan los más altos. */
+.cartel-mesa,
+.cartel-centro {
+  position: absolute;
+  inset: 0 auto 0 38%;
+  width: 40%;
+}
+
+/* Sin JavaScript la carta es una lista: la luz no debe restar contraste. */
+html:not(.js) .cartel-halo {
+  opacity: 0.3;
+}
+
+.cartel-mesa {
+  z-index: -1;
+  inset-block: -4%;
+  container-type: size;
+  pointer-events: none;
+}
+
+.cartel-mesa i {
+  --ancho: max(124vw, 84rem);
+  position: absolute;
+  top: calc(50% + min(100cqw, 100cqh) * 0.4954 - var(--ancho) * 0.083);
+  left: calc(50% - var(--ancho) / 2);
+  width: var(--ancho);
+  aspect-ratio: 3;
+  background: var(--madera) center / 100% 100%;
+}
+
+.cartel-centro {
+  z-index: 2;
+  touch-action: pan-y;
+}
+
+/* La foto sobresale de su caja: no debe tapar las pestañas al tocar. */
+.cartel-plato,
+.cartel-aro {
+  position: absolute;
+  inset: -4% 0;
+  container-type: size;
+  pointer-events: none;
+}
+
+.cartel-plato {
+  will-change: transform;
+}
+
+/* --lado es el de la foto, que trae un 11 % de aire: sobresale lo justo para que
+   el producto llene el escenario. */
+.cartel-plato img {
+  --lado: calc(min(100cqw, 100cqh) * 1.28 * var(--escala, 1));
+  position: absolute;
+  top: calc(50% + min(100cqw, 100cqh) * 0.4954 - var(--lado) * (1 - var(--pie, 0.114)));
+  left: calc(50% - var(--lado) / 2);
+  width: var(--lado);
+  max-width: none;
+  height: var(--lado);
+  object-fit: contain;
+  transform-origin: 50% 88%;
+}
+
+/* La sombra de contacto (tools/identidad.mjs): 2,25 bases de ancho por 0,95 de
+   alto, con el centro al 40 %. Es una imagen: un degradado se repintaba a mitad
+   del vuelo y detenía la página. */
+.cartel-plato::before {
+  --suelo: calc(min(100cqw, 100cqh) * 1.28 * var(--escala, 1) * var(--base, 0.5));
+  content: "";
+  position: absolute;
+  top: calc(50% + min(100cqw, 100cqh) * 0.4954 - var(--suelo) * 0.655);
+  left: calc(50% + min(100cqw, 100cqh) * 1.28 * var(--escala, 1) * (var(--centro, 0.5) - 0.5) - var(--suelo) * 0.9);
+  width: calc(var(--suelo) * 2.25);
+  height: calc(var(--suelo) * 0.95);
+  background: var(--sombra) center / 100% 100% no-repeat;
+}
+
+/* El aro está tumbado en la mesa: la perspectiva es la de las fotos (23°). */
+.cartel-aro > div {
+  --aro: calc(min(100cqw, 100cqh) * 0.98);
+  position: absolute;
+  top: calc(50% + min(100cqw, 100cqh) * 0.4 - var(--aro) / 2);
+  left: calc(50% - var(--aro) / 2);
+  width: var(--aro);
+  height: var(--aro);
+  transform: scaleY(0.39);
+}
+
+.cartel-anillo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--acento-2);
+  font: semi-condensed 700 27px / 1 var(--titular);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.motion .cartel-plato img {
+  animation: respira 6s ease-in-out infinite alternate;
+}
+
+/* Fuera de la pantalla, quieto (src/scripts/carta.ts). */
+.con-modal .cartel-plato img,
+.motion .carta:not(.en-pantalla) .cartel-plato img {
+  animation-play-state: paused;
+}
+
+/* Un balanceo mínimo desde la base: el producto vive, pero no se despega. */
+@keyframes respira {
+  from {
+    transform: rotate(-0.35deg);
+  }
+  to {
+    transform: rotate(0.45deg) scale(1.006);
+  }
+}
+
+.cartel-ficha {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  width: min(21%, 20rem);
+  translate: var(--entrada-x, 0px) -50%;
+}
+
+.cartel-desc {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--tinta) 38%, transparent); /* taste-skill-ignore: la línea que separa descripción y precio */
+  font-size: var(--paso-entrada);
+  line-height: 1.45;
+}
+
+.cartel-precio {
+  color: var(--caramelo);
+  font: condensed 800 clamp(3.5rem, 5vw, 6rem) / 0.8 var(--titular);
+  letter-spacing: -0.012em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartel-precio span:first-child {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  vertical-align: 0.9em;
+}
+
+.cartel-pasos {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cartel-pasos .icono-boton {
+  background: rgb(247 234 215 / 0.12);
+}
+
+.cartel-pasos .icono-boton:hover {
+  background: var(--vainilla);
+  color: var(--espresso);
+}
+
+/* ------------------------------------------------- Los demás, en arco */
+.carta-panel-titulo {
+  margin-block: 2rem 1rem;
+  font: condensed 800 var(--paso-sub) / 1 var(--titular);
 }
 
 /* El título de cada panel repite la pestaña: solo se ve sin JavaScript. */
 .js .carta-panel-titulo {
   position: absolute;
   width: 1px;
-  height: 1px; /* taste-skill-ignore: filas de la carta, como una lista de precios */
+  height: 1px; /* taste-skill-ignore: texto solo para lectores de pantalla */
+  margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
 }
 
-.carta-panel-titulo {
-  font: 400 var(--paso-sub) / 1.2 var(--serif);
-  margin-block: 2rem 0.5rem;
-}
-
-.producto {
-  position: relative;
+.productos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.35rem 1.5rem;
-  padding: 1.35rem 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
 }
 
-.producto::before {
+.producto-boton {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  gap: 0.3rem 1rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px 1.5rem 1.5rem 999px;
+  background: none;
+  text-align: left;
+}
+
+/* Cada miniatura también se posa en la mesa, con su propia sombra. */
+.producto-foto {
+  --lado: 7.25rem;
+  position: relative;
+  grid-row: 1 / -1;
+  align-self: center;
+  width: 5.75rem;
+  height: 5.75rem;
+}
+
+.producto-foto img {
+  position: absolute;
+  bottom: calc(var(--lado) * -1 * var(--pie));
+  left: calc(50% - var(--lado) / 2);
+  width: var(--lado);
+  max-width: none;
+  height: var(--lado);
+  object-fit: contain;
+  transform-origin: 50% 85%;
+  transition:
+    scale 500ms var(--ease-out),
+    opacity 300ms ease;
+}
+
+.producto-foto::before {
+  --suelo: calc(var(--lado) * var(--base));
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 1px; /* taste-skill-ignore: filas de la carta, como una lista de precios */
-  background: var(--linea);
-  transform-origin: left;
+  bottom: calc(var(--suelo) * -0.295);
+  left: calc(50% + var(--lado) * (var(--centro) - 0.5) - var(--suelo) * 0.9);
+  width: calc(var(--suelo) * 2.25);
+  height: calc(var(--suelo) * 0.95);
+  background: var(--sombra) center / 100% 100% no-repeat;
 }
 
-.producto:first-child {
-  padding-top: 0.5rem;
+/* El elegido está en el escenario: en la mesa queda el cerco de su taza. Es una
+   imagen: un borde elíptico detenía la página dos décimas. */
+.producto-foto::after {
+  content: "";
+  position: absolute;
+  bottom: -0.35rem;
+  left: 50%;
+  width: 4.5rem;
+  height: 1.75rem;
+  background: url("../assets/marca/cerco.webp") center / 100% 100% no-repeat;
+  opacity: 0;
+  translate: -50% 0;
+  scale: 0.7;
+  transition:
+    opacity 300ms ease,
+    scale 500ms var(--ease-out);
 }
 
-.producto:first-child::before {
-  display: none;
+.js .producto-boton[aria-pressed="true"] .producto-foto::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.js .producto-boton[aria-pressed="true"] .producto-foto img {
+  opacity: 0;
+}
+
+.js .producto-boton[aria-pressed="true"] .producto-foto::before {
+  visibility: hidden;
 }
 
 .producto-nombre {
-  font: 400 clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem) / 1.15 var(--serif);
+  grid-area: 2 / 2;
+  font: condensed 700 clamp(1.25rem, 1.05rem + 0.5vw, 1.625rem) / 1 var(--titular);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .producto-precio {
-  align-self: baseline;
+  grid-area: 3 / 2;
+  color: var(--caramelo);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .producto-desc {
-  grid-column: 1 / -1;
-  max-width: 52ch;
-  color: var(--crema-2);
+  display: none;
+  grid-area: 4 / 2;
+  color: var(--tinta-2);
   font-size: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .producto-boton:hover .producto-nombre {
+    color: var(--acento-2);
+  }
+
+  .motion .producto-boton:hover .producto-foto img {
+    scale: 1.12;
+  }
 }
 
 .carta-altura {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: var(--radio-panel);
-  background: var(--tueste);
-  color: var(--crema-2);
+  max-width: 74ch;
+  margin-top: clamp(1.5rem, 3vh, 2.5rem);
+  color: var(--tinta-2);
   font-size: 1rem;
+  text-wrap: pretty;
 }
 
-.carta-altura-cifra {
-  color: var(--cobre);
-  font: 400 2.25rem / 1 var(--serif);
+.motion .carta-panel.entrando .producto {
+  animation: gira-arco 700ms var(--ease-out) calc(var(--i) * 60ms) backwards;
 }
 
-/* En el móvil, las cuatro pestañas en una rejilla de 2 × 2: caben enteras,
-   sin desplazamiento lateral ni letra más pequeña. La elegida se subraya en
-   cobre (el indicador deslizante es para una sola fila). */
-@media (max-width: 520px) {
+/* Los de la nueva categoría llegan por el arco, desde el lado de su pestaña. */
+@keyframes gira-arco {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--sentido, 1) * 6rem), 3rem) rotate(calc(var(--sentido, 1) * 9deg));
+  }
+}
+
+@media (max-width: 1199px) {
+  .carta-cabeza {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
   .carta-pestanas {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 1rem;
-    overflow: visible;
-    border-bottom: 0;
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
-  .pestana,
-  .pestana:first-child {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--linea); /* taste-skill-ignore: línea base de las pestañas */
-    text-align: left;
-    transition:
-      color 200ms ease,
-      border-color 200ms ease,
-      transform 160ms var(--ease-out);
+  .producto-boton {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: 0.75rem;
   }
 
-  .pestana[aria-selected="true"] {
-    border-bottom: 2px solid var(--cobre);
-    padding-bottom: calc(0.85rem - 1px);
+  .producto-foto {
+    --lado: 5.25rem;
+    width: 4rem;
+    height: 4.25rem;
   }
 
-  .pestana-indicador {
-    display: none;
-  }
-
-  .carta-pestanas:not(.con-indicador) .pestana[aria-selected="true"] {
-    text-decoration: none;
+  .producto-foto::after {
+    width: 3.5rem;
+    height: 1.375rem;
   }
 }
 
 @media (max-width: 899px) {
   .carta-cuerpo {
+    display: block;
+    min-height: 0;
+    padding-block: clamp(7.5rem, 24vw, 10rem) 3.5rem;
+  }
+
+  .carta-cabeza {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .carta-fotos,
-  .carta-paneles {
-    grid-column: 1;
+  .carta-titulo {
+    font-size: clamp(4.5rem, 24vw, 9rem);
   }
 
-  .carta-fotos {
-    aspect-ratio: 16 / 10;
+  /* Cuatro pestañas iguales: caben enteras a 320 px. */
+  .carta-pestanas {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-self: stretch;
+    margin-top: 0.75rem;
+  }
+
+  .pestana {
+    padding: 0 0.25rem;
+    font-size: clamp(0.8125rem, 3.5vw, 1rem);
+  }
+
+  .cartel-halo {
+    top: 27rem;
+    left: 50%;
+    width: 150vw;
+    translate: -50% -50%;
+  }
+
+  .cartel {
+    display: grid;
+    min-height: 0;
+    margin-top: 1.5rem;
+  }
+
+  .cartel-centro,
+  .cartel-nombre,
+  .cartel-ficha {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    translate: none;
+  }
+
+  .cartel {
+    --alto: clamp(19rem, 48svh, 30rem);
+  }
+
+  .cartel-centro {
+    height: var(--alto);
+  }
+
+  .cartel-mesa {
+    inset: calc(var(--alto) * -0.04) 0 auto;
+    width: 100%;
+    height: calc(var(--alto) * 1.08);
+  }
+
+  .cartel-mesa i {
+    --ancho: max(215vw, 48rem);
+  }
+
+  .cartel-nombre {
+    order: 2;
+    min-height: 1.72em;
+    margin-top: 0.5em;
+    font-size: clamp(3.25rem, 18vw, 7rem);
+  }
+
+  .cartel-ficha {
+    order: 3;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-top: 1rem;
+  }
+
+  .cartel-desc {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 5.4em;
+  }
+
+  .cartel-precio {
+    font-size: 4.25rem;
+  }
+
+  .cartel-pasos {
+    grid-area: 2 / 2;
+  }
+
+  .cartel-ficha .boton {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .productos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .producto-nombre {
+    font-size: 1.1875rem;
+  }
+
+  .carta-altura {
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 379px) {
+  .producto-boton {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+
+  .producto-foto {
+    --lado: 4.25rem;
+    width: 3.25rem;
+    height: 3.5rem;
+  }
+}
+
+/* El HTML contiene la carta completa, incluso si falla el módulo principal. */
+.js:not([data-listo]) .carta-panel:not(:first-child),
+html:not(.js) :is(.carta-pestanas, .cartel, .carta-fotos) {
+  display: none;
+}
+
+html:not(.js) .producto-boton {
+  grid-template-rows: auto auto auto auto;
+  cursor: default;
+  opacity: 1;
+  color: inherit;
+}
+
+html:not(.js) .producto-desc {
+  display: block;
+}
+
+@media (max-width: 899px) {
+  html:not(.js) .productos {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

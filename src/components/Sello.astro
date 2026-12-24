@@ -1,0 +1,15 @@
+---
+// El sello de Hervor: una H dentro de una taza vista desde arriba. El hueco de
+// arriba es la taza y el de abajo, el Cerro Rico. Los huecos son transparentes:
+// toma el color del texto y deja ver lo que tenga detrás.
+interface Props {
+  /** Con este nombre, un <i> detrás de la taza puede llenarla (Header.astro). */
+  nivel?: boolean;
+}
+const { nivel = false } = Astro.props;
+---
+
+<span class="sello" aria-hidden="true">
+  {nivel && <span class="sello-nivel"><i data-avance-pagina></i></span>}
+  <svg viewBox="0 0 120 120"><path fill="currentColor" fill-rule="evenodd" d="M60 0a60 60 0 1 1 0 120A60 60 0 0 1 60 0ZM39 3.8V35c0 14 9 22 21 22s21-8 21-22V3.8A60 60 0 0 0 39 3.8ZM28 110.7C38 98 47 84 57.5 74c1.5-1.5 3.5-1.5 5 0C73 85 81 99 90 112A60 60 0 0 1 28 110.7Z" /></svg>
+</span>

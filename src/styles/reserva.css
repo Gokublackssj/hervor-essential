@@ -6,7 +6,7 @@
   max-height: min(780px, 100dvh - 2rem);
   margin: auto;
   border-radius: 20px;
-  background: var(--tueste);
+  background: var(--fondo);
   box-shadow: 0 0 0 1px var(--linea), 0 30px 60px -20px rgb(0 0 0 / 0.6); /* taste-skill-ignore: a real overlay */
 }
 
@@ -31,16 +31,16 @@
   align-items: center;
   gap: 0.75rem;
   padding: 1.25rem 1.5rem 0;
-  background: var(--tueste);
+  background: var(--fondo);
 }
 
 .reserva-titulo {
-  font: 400 1.875rem / 1.1 var(--serif);
+  font: condensed 800 2.75rem / 0.95 var(--titular);
 }
 
 .reserva-paso {
   margin-top: 0.25rem;
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font-size: 0.875rem;
 }
 
@@ -48,24 +48,16 @@
   grid-column: 1 / -1;
   height: 2px;
   margin-top: 0.5rem;
-  background: var(--nogal);
+  background: var(--fondo-3);
 }
 
 .reserva-progreso span {
   display: block;
   height: 100%;
-  background: var(--cobre);
+  background: var(--acento);
   transform: scaleX(0.25);
   transform-origin: left;
   transition: transform 420ms var(--ease-out);
-}
-
-.reserva-demo {
-  margin: 1.25rem 1.5rem 0;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: rgb(194 123 71 / 0.16);
-  font-size: 0.875rem;
 }
 
 .reserva-etapa {
@@ -73,7 +65,7 @@
 }
 
 .reserva-etapa-titulo {
-  font: 400 1.5rem / 1.2 var(--serif);
+  font: condensed 800 1.75rem / 1.1 var(--titular);
 }
 
 .reserva-etapa-titulo:focus {
@@ -97,7 +89,7 @@
 }
 
 .campo-ayuda {
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -120,7 +112,7 @@
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--linea);
   border-radius: 12px;
-  background: var(--espresso);
+  background: var(--fondo);
   font-size: 1rem;
   transition:
     border-color 160ms ease,
@@ -133,9 +125,9 @@
 
 .campo input[type="text"]:focus,
 .campo textarea:focus {
-  border-color: var(--cobre);
+  border-color: var(--acento);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(194 123 71 / 0.25); /* taste-skill-ignore: anillo de foco */
+  box-shadow: 0 0 0 3px rgb(164 86 15 / 0.28); /* taste-skill-ignore: anillo de foco */
 }
 
 .campo [aria-invalid="true"] {
@@ -175,19 +167,19 @@
 }
 
 .ficha:hover span {
-  border-color: var(--crema-2);
+  border-color: var(--tinta-2);
 }
 
 .ficha input:checked + span,
 .ficha input:checked ~ span {
-  border-color: var(--crema);
-  background: var(--crema);
-  color: var(--espresso);
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--fondo);
 }
 
 .ficha input:focus-visible + span,
 .ficha input:focus-visible ~ .ficha-arriba {
-  outline: 2px solid var(--crema);
+  outline: 2px solid var(--tinta);
   outline-offset: 3px;
 }
 
@@ -225,22 +217,22 @@
 
 .ficha--dia .ficha-abajo {
   padding-bottom: 0.55rem;
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font-size: 0.875rem;
 }
 
 .ficha--dia:has(input:checked) {
-  border-color: var(--crema);
-  background: var(--crema);
+  border-color: var(--tinta);
+  background: var(--tinta);
 }
 
 .ficha--dia input:checked ~ span {
   background: transparent;
-  color: var(--espresso);
+  color: var(--fondo);
 }
 
 .ficha--dia:has(input:focus-visible) {
-  outline: 2px solid var(--crema);
+  outline: 2px solid var(--tinta);
   outline-offset: 3px;
 }
 
@@ -259,7 +251,7 @@
   width: 3rem;
   border: 0;
   background: none;
-  font: 400 2rem / 1 var(--serif);
+  font: condensed 800 2rem / 1 var(--titular);
   text-align: center;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -280,7 +272,7 @@
 }
 
 .resumen dt {
-  color: var(--crema-2);
+  color: var(--tinta-2);
 }
 
 .resumen dd {
@@ -299,7 +291,7 @@
   padding: 1rem;
   border: 1px solid var(--linea); /* taste-skill-ignore: campo de formulario */
   border-radius: 12px;
-  background: var(--espresso);
+  background: var(--fondo);
   font-size: 1rem;
   line-height: 1.55;
   resize: none;
@@ -307,12 +299,12 @@
 
 .reserva-aviso {
   margin-top: 1rem;
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font-size: 0.875rem;
 }
 
 .reserva-aviso strong {
-  color: var(--crema);
+  color: var(--tinta);
 }
 
 .reserva-copiado {
@@ -331,7 +323,7 @@
   margin-top: auto;
   padding: 1rem 1.5rem;
   border-top: 1px solid var(--linea); /* taste-skill-ignore: barra fija del diálogo */
-  background: var(--tueste);
+  background: var(--fondo-2);
 }
 
 .reserva-pie-espacio {

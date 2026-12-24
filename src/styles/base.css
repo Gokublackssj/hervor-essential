@@ -1,40 +1,113 @@
 /* -------------------------------------------------
    Tokens
 -------------------------------------------------- */
-:root {
-  --espresso: #130f0c;
-  --tueste: #1d1612;
-  --nogal: #2c211a;
-  --linea: #3a2d24;
-  --crema: #efe4d2;
-  --crema-2: #b8a891;
-  --cobre: #c27b47;
-  --cobre-claro: #d69563;
-  --sobre-cobre: #160f0a;
-  --abierto: #93c28a;
-  --error: #f0a28f;
+/* Aproxima el ancho de Bricolage condensada durante el intercambio de fuentes. */
+@font-face {
+  font-family: "Hervor respaldo";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("HelveticaNeue-Bold"), local("Liberation Sans Bold");
+  font-weight: 700 800;
+  size-adjust: 67%;
+}
 
-  --serif: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+:root {
+  /* El material de la marca (tools/identidad.mjs). */
+  --papel: url("../assets/marca/papel.webp") 0 0 / 280px;
+  --kraft: url("../assets/marca/kraft.webp") 0 0 / 280px;
+  --grano: url("../assets/marca/grano.webp");
+  --sombra: url("../assets/marca/sombra.webp");
+  --cerro-claro: url("../assets/marca/cerro-claro.webp");
+  --cerro-oscuro: url("../assets/marca/cerro-oscuro.webp");
+  --madera: url("../assets/marca/mesa.webp");
+
+  /* La marca: espresso, vainilla y caramelo. */
+  --espresso: #20140f;
+  --vainilla: #f7ead7;
+  --caramelo: #f2b85b;
+
+  /* Papeles: una sección .clara los invierte y todo lo de dentro la sigue. */
+  --fondo: var(--espresso);
+  --fondo-2: #2c1c14;
+  --fondo-3: #3b261a;
+  --linea: #553a28;
+  --tinta: var(--vainilla);
+  --tinta-2: #cdb294;
+  --acento: var(--caramelo);
+  --acento-2: #ffd48c;
+  --sobre-acento: #20140f;
+  --abierto: #a5cf95;
+  --error: #ffab98;
+
+  --titular: "Bricolage Grotesque Variable", "Hervor respaldo", "Arial Narrow", system-ui, sans-serif;
   --sans: "Hanken Grotesk Variable", system-ui, sans-serif;
 
-  --paso-display: clamp(3rem, 1.4rem + 5.4vw, 6.25rem);
-  --paso-titulo: clamp(2.5rem, 1.55rem + 3vw, 4.25rem);
-  --paso-sub: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --paso-portada: clamp(3.75rem, 1rem + 12.5vw, 14rem);
+  --paso-rotulo: clamp(4rem, 14vw, 15rem);
+  --paso-titulo: clamp(3.25rem, 1.75rem + 5.6vw, 7.5rem);
+  --paso-sub: clamp(1.75rem, 1.4rem + 1vw, 2.5rem);
   --paso-entrada: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --paso-texto: 1.0625rem;
   --paso-nota: 0.875rem;
 
   --margen: clamp(1rem, 4vw, 3rem);
-  --ancho: 1360px;
+  --ancho: 1600px;
   --seccion: clamp(5.5rem, 4rem + 6vw, 10rem);
 
-  --radio-foto: 6px;
+  /* Las fotos: esquinas suaves, y una curva grande como el fondo de una taza o
+     el arco de una ventana. */
+  --radio-foto: clamp(0.875rem, 1.5vw, 1.5rem);
   --radio-panel: 16px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
   color-scheme: dark;
+}
+
+/* No compiten con la portada: main.ts los pide cuando la página ya ha cargado. */
+.js:not([data-fondos]) {
+  --cerro-claro: none;
+  --cerro-oscuro: none;
+  --madera: none;
+}
+
+@media (max-width: 899px) {
+  .js.escena-3d:not([data-interior]) .cartel-mesa i {
+    background-image: none;
+  }
+
+  .js.escena-3d:not([data-interior]) .grano {
+    background-image: none !important;
+  }
+}
+
+.clara {
+  --fondo: var(--vainilla);
+  --fondo-2: #efdcc1;
+  --fondo-3: #e4caa6;
+  --linea: #d5b78f;
+  --tinta: var(--espresso);
+  --tinta-2: #644329;
+  --acento: #a4560f;
+  --acento-2: #8a430a;
+  --abierto: #3d7032;
+  --error: #a3271a;
+
+  /* Papel artesanal: una baldosa de 4 KB (tools/identidad.mjs). */
+  background: var(--papel) var(--fondo);
+  color: var(--tinta);
+  color-scheme: light;
+}
+
+/* El kraft de la galería: el mismo papel claro, sin blanquear. */
+.kraft {
+  --fondo: #c99e68;
+  --fondo-2: #b98c55;
+  --fondo-3: #b98c55;
+  --linea: #9c7240;
+  --tinta-2: #46290f;
+  --acento: #5c2d08;
+
+  background: var(--kraft) var(--fondo);
 }
 
 /* -------------------------------------------------
@@ -47,9 +120,9 @@
 }
 
 html {
-  background: var(--espresso);
+  background: var(--fondo);
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 0;
 }
 
 html.motion {
@@ -58,12 +131,13 @@ html.motion {
 
 html.con-modal {
   overflow: hidden;
+  scroll-behavior: auto;
 }
 
 body {
   margin: 0;
-  background: var(--espresso);
-  color: var(--crema);
+  background: var(--fondo);
+  color: var(--tinta);
   font: 400 var(--paso-texto) / 1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -111,13 +185,13 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--crema);
+  outline: 2px solid var(--tinta);
   outline-offset: 3px;
 }
 
 ::selection {
-  background: var(--cobre);
-  color: var(--sobre-cobre);
+  background: var(--caramelo);
+  color: var(--espresso);
 }
 
 /* El atributo hidden gana siempre, aunque la clase del elemento le dé un
@@ -142,8 +216,8 @@ button {
   z-index: 200;
   padding: 0.75rem 1rem;
   border-radius: 999px;
-  background: var(--crema);
-  color: var(--espresso);
+  background: var(--tinta);
+  color: var(--fondo);
   font-weight: 600;
   transform: translateY(-200%);
 }
@@ -157,25 +231,19 @@ button {
   margin-inline: auto;
 }
 
-.nota,
-.nota-demo {
+.nota {
   font-size: var(--paso-nota);
-  color: var(--crema-2);
-}
-
-.nota-demo {
-  display: block;
-  margin-top: 0.5rem;
+  color: var(--tinta-2);
 }
 
 .titulo-2 {
-  font: 400 var(--paso-titulo) / 1.02 var(--serif);
-  letter-spacing: -0.02em;
+  font: condensed 800 var(--paso-titulo) / 0.86 var(--titular);
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
 /* Sin JavaScript no se puede reservar: los botones se ocultan. */
-html:not(.js) [data-abrir-reserva] {
+html:not(.js) :is([data-abrir-reserva], [data-menu-abrir], [data-demo]) {
   display: none;
 }
 
@@ -201,24 +269,43 @@ html:not(.js) [data-abrir-reserva] {
     transform 160ms var(--ease-out);
 }
 
-.boton--cobre {
-  background: var(--cobre);
-  color: var(--sobre-cobre);
+.boton--caramelo {
+  background: var(--caramelo);
+  color: var(--sobre-acento);
 }
 
-.boton--cobre:hover {
-  background: var(--cobre-claro);
+/* Se llena desde abajo, como una taza. */
+@media (hover: hover) and (pointer: fine) {
+  .boton--caramelo {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .boton--caramelo::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: #ffd999;
+    transform: translateY(101%);
+    transition: transform 420ms var(--ease-out);
+  }
+
+  .boton--caramelo:hover:not(:disabled)::before {
+    transform: none;
+  }
 }
 
 .boton--linea {
-  border-color: var(--crema-2);
+  border-color: var(--tinta-2);
   background: transparent;
   font-weight: 500;
 }
 
 .boton--linea:hover {
-  border-color: var(--crema);
-  background: var(--nogal);
+  border-color: var(--tinta);
+  background: var(--fondo-3);
 }
 
 .boton--texto {
@@ -252,11 +339,31 @@ html:not(.js) [data-abrir-reserva] {
   height: 48px;
   border: 0;
   border-radius: 999px;
-  background: var(--nogal);
+  background: var(--fondo-3);
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
     transform 160ms var(--ease-out);
+}
+
+/* WhatsApp, Instagram y Facebook (Redes.astro). */
+.redes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pie .redes {
+  margin-top: 1.5rem;
+}
+
+.red {
+  background: rgb(247 234 215 / 0.12);
+  color: var(--acento);
+}
+
+.red:hover {
+  background: var(--acento);
+  color: var(--sobre-acento);
 }
 
 .icono-boton:hover {

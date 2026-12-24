@@ -1,0 +1,27 @@
+---
+// Granos sueltos entre secciones: los mismos de la escena 3D, ya dibujados
+// (tools/imagenes-escena.mjs). Son decoración; se mueven con el scroll. Los de
+// primer plano y los del fondo tienen su propia imagen, ya desenfocada: un
+// filtro de CSS habría que calcularlo en cada fotograma.
+const archivos = import.meta.glob<{ default: string }>("../assets/escena/granos/*.webp", { eager: true, query: "?url" });
+const url = (g: number, plano: string) => archivos[`../assets/escena/granos/grano-${g + 1}${plano}.webp`]!.default;
+/** Las desenfocadas llevan un margen de un cuarto a cada lado. */
+const MARGEN = 0.25;
+
+interface Props {
+  /** x e y en % del contenedor, tamaño en rem, z: profundidad (−1 lejos, 1 cerca). */
+  sitios: { x: number; y: number; t: number; z: number; g: number; r?: number }[];
+}
+const { sitios } = Astro.props;
+const granos = sitios.map((s) => {
+  const plano = s.z > 0.7 ? "-cerca" : s.z < -0.3 ? "-lejos" : "";
+  const aire = plano ? s.t * MARGEN : 0;
+  return { z: s.z, plano, estilo: `left:calc(${s.x}% - ${aire}rem);top:calc(${s.y}% - ${aire}rem);width:${s.t + aire * 2}rem;rotate:${s.r ?? 0}deg;background-image:url(${url(s.g, plano)})` };
+});
+---
+
+<div class="granos" aria-hidden="true">
+  {
+    granos.map((g) => <span class:list={["grano", g.plano && `grano-${g.plano}`]} data-grano={g.z} style={g.estilo} />)
+  }
+</div>

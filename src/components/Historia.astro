@@ -1,8 +1,10 @@
 ---
 import { Picture } from "astro:assets";
 import { fotos } from "../data/fotos";
+import Derrame from "./Derrame.astro";
+import Granos from "./Granos.astro";
 
-// Historia y filosofía: el grano grande a un lado; al otro, por qué 87 °C, con
+// Historia y filosofía: el grano a un lado, en un arco; al otro, por qué 87 °C, con
 // una gráfica real del punto de ebullición según la altitud (atmósfera
 // tropical; redondeado, porque la presión cambia con el clima). Las barras se
 // dibujan al entrar en pantalla.
@@ -16,34 +18,40 @@ const alturas = [
 const ancho = (g: number) => `${((g - 80) / 20) * 100}%`;
 ---
 
-<section class="seccion historia" id="historia" aria-labelledby="historia-titulo">
+<section class="seccion historia clara" id="historia" aria-labelledby="historia-titulo">
+  <Derrame tipo="sube" color="var(--vainilla)" />
+  <i class="mapa" data-capa="-0.1" aria-hidden="true"></i>
   <div class="contenedor historia-grid">
-    <figure class="historia-grano" data-revelar="desde-abajo">
-      <div class="marco" data-acercar>
+    <Granos sitios={[{ x: 33, y: 4, t: 3, z: 0.4, g: 3, r: 15 }, { x: -3, y: 62, t: 7, z: 1, g: 1, r: -30 }, { x: 90, y: 80, t: 3.6, z: 0.5, g: 0, r: 200 }]} />
+    <figure class="foto historia-grano">
+      <i class="foto-hoja" data-capa="-0.05" aria-hidden="true"></i>
+      <div class="foto-corte" data-revelar="desde-abajo"><div class="marco" data-acercar>
         <Picture
           src={fotos.grano}
           formats={["avif", "webp"]}
-          widths={[480, 720, 960, 1200]}
-          sizes="(max-width: 899px) 100vw, 40vw"
+          widths={[480, 720, 960, 1280, 1600]}
+          sizes="(max-width: 899px) 96vw, 46vw"
           alt="Un grano de café tostado, de pie, sobre un fondo oscuro"
           loading="lazy"
           decoding="async"
           quality={68}
         />
-      </div>
+      </div></div>
     </figure>
 
     <div class="historia-texto">
-      <h2 id="historia-titulo" class="titulo-2" data-revelar="subir">Por qué 87 °C</h2>
-      <p data-revelar="subir">
-        A 4.090 metros el agua no llega a 100 °C: hierve a unos 87. Con agua más fría el café se extrae menos, así que molemos más fino, alargamos el contacto y probamos cada receta hasta que sabe como debe.
+      <h2 id="historia-titulo" class="historia-titulo" data-capa="0.05">Por qué <span class="historia-grados"><span class="sr">87</span><span data-cuenta aria-hidden="true">87</span> °C</span></h2>
+      <p data-lectura>
+        A 4.090 metros, el agua hierve a unos 87 °C. Para darle cuerpo al café, ajustamos la molienda y dejamos que el agua pase más despacio.
       </p>
-      <p data-revelar="subir">
-        Tostamos granos de los Yungas y de Caranavi pensando en esta altura, en lotes pequeños, y los servimos en la misma semana.
+      <p class="historia-tueste" data-revelar="subir">
+        El grano viene de Caranavi y de otras zonas de los Yungas. Lo tostamos en lotes pequeños y lo servimos esa misma semana.
       </p>
 
-      <figure class="altitud" data-revelar="barras">
-        <figcaption>Temperatura a la que hierve el agua</figcaption>
+      <p class="historia-mapa nota">El mapa del fondo muestra el Cerro Rico. Cada línea marca 40 metros de desnivel.</p>
+
+      <figure class="altitud" data-altitud>
+        <figcaption>¿A qué temperatura hierve el agua?</figcaption>
         <ul>
           {
             alturas.map((a, i) => (
@@ -57,24 +65,25 @@ const ancho = (g: number) => `${((g - 80) / 20) * 100}%`;
             ))
           }
         </ul>
-        <p class="nota">Valores aproximados; la presión real cambia con el clima de cada día.</p>
+        <p class="nota">La temperatura varía un poco según el clima.</p>
       </figure>
     </div>
 
-    <figure class="historia-oficio" data-revelar="desde-derecha">
-      <div class="marco">
+    <figure class="foto historia-oficio" data-capa="0.06">
+      <i class="foto-hoja" aria-hidden="true"></i>
+      <div class="foto-corte" data-revelar="desde-derecha"><div class="marco" data-dentro>
         <Picture
           src={fotos.oficio}
           formats={["avif", "webp"]}
-          widths={[480, 720, 960, 1200]}
-          sizes="(max-width: 899px) 100vw, 45vw"
+          widths={[480, 720, 960, 1280, 1800]}
+          sizes="(max-width: 899px) 123vw, 69vw"
           alt="Una mano sostiene un vaso bajo el portafiltro mientras cae el espresso"
           loading="lazy"
           decoding="async"
           quality={68}
         />
-      </div>
-      <figcaption>Cada receta se prueba en la barra, a esta altura, antes de entrar en la carta.</figcaption>
+      </div></div>
+      <figcaption>Probamos cada receta en la barra antes de ponerla en la carta.</figcaption>
     </figure>
   </div>
 </section>

@@ -1,10 +1,45 @@
 /* -------------------------------------------------
    Pie y avisos
 -------------------------------------------------- */
+/* Sobre el resplandor, el texto secundario va más claro. */
 .pie {
-  margin-top: var(--seccion);
-  padding-block: 4.5rem 2.5rem;
-  background: var(--tueste);
+  --tinta-2: #ecd9bd;
+  padding-block: clamp(6rem, 12vw, 12rem) 2.5rem;
+  background:
+    var(--grano),
+    linear-gradient(to bottom, #150c08, rgb(21 12 8 / 0) 14rem),
+    radial-gradient(66% 34rem at 50% 24rem, #a55a22, #6b3516 46%, rgb(32 20 15 / 0)) var(--espresso);
+}
+
+.pie::before {
+  content: "";
+  position: absolute;
+  top: clamp(-9rem, -8vw, -3rem);
+  left: 50%;
+  z-index: -2;
+  width: max(74vw, 34rem);
+  aspect-ratio: 1;
+  background: var(--cerro-claro) center / 100% 100%;
+  opacity: 0.34;
+  translate: -50% 0;
+}
+
+.pie-rotulo {
+  margin: 0 0 clamp(2rem, 5vw, 4rem) -0.04em;
+  overflow: hidden;
+  font: condensed 800 min(37.5vw, 40rem) / 0.8 var(--titular);
+  letter-spacing: -0.012em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pie-rotulo span {
+  display: inline-block;
+}
+
+.pie-rotulo .marca-grado {
+  font-size: 0.5em;
+  vertical-align: 0.62em;
 }
 
 .pie-grid {
@@ -17,14 +52,13 @@
   font-size: clamp(2.75rem, 2rem + 2vw, 4rem);
 }
 
-.pie-marca p:last-child {
+.pie-marca .marca + p {
   margin-top: 0.75rem;
-  color: var(--crema-2);
 }
 
 .pie-titulo {
   margin-bottom: 0.75rem;
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font: 600 0.875rem / 1.4 var(--sans);
 }
 
@@ -42,23 +76,18 @@
 }
 
 .pie-demo {
-  display: grid;
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5rem;
+  justify-content: space-between;
   margin-top: 3.5rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: var(--radio-panel);
-  background: var(--nogal);
-  color: var(--crema-2);
-  font-size: 1rem;
-}
-
-.pie-demo strong {
-  color: var(--crema);
+  color: var(--tinta-2);
+  font-size: 0.875rem;
 }
 
 .creditos {
   margin-top: 1.25rem;
-  color: var(--crema-2);
+  color: var(--tinta-2);
   font-size: 0.875rem;
 }
 
@@ -68,7 +97,7 @@
   min-height: 44px;
   cursor: pointer;
   font-weight: 600;
-  color: var(--crema);
+  color: var(--tinta);
 }
 
 .creditos ul {
@@ -83,6 +112,10 @@
 }
 
 @media (max-width: 899px) {
+  .pie::before {
+    opacity: 0.2;
+  }
+
   .pie-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -105,7 +138,7 @@
   max-width: min(100% - 2rem, 520px);
   padding: 0.9rem 1.2rem;
   border-radius: 14px;
-  background: var(--crema);
+  background: var(--vainilla);
   color: var(--espresso);
   font-size: 1rem;
   font-weight: 500;

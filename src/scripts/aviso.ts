@@ -1,5 +1,5 @@
-// Avisos breves en la parte inferior: los enlaces que en un sitio real irían a
-// un mapa o a un teléfono explican que aquí están desactivados.
+// Avisos breves en la parte inferior: los botones que en un sitio real irían a un
+// mapa, a un teléfono o a una red social explican por qué no llevan a ninguna parte.
 let temporizador = 0;
 
 function avisar(texto: string) {
@@ -12,12 +12,12 @@ function avisar(texto: string) {
 }
 
 const mensajes: Record<string, string> = {
-  mapa: "Demo: en un sitio real, este botón abriría la ubicación en el mapa. La dirección de Hervor es inventada.",
-  llamar: "Demo: el teléfono de Hervor es inventado, así que no se marca ningún número.",
+  mapa: "La dirección de Hervor es inventada. Esta demo no tiene ubicación en el mapa.",
+  llamar: "El teléfono de Hervor es inventado. La llamada está desactivada.",
 };
 
 export function iniciarAvisos() {
   document.querySelectorAll<HTMLButtonElement>("[data-demo]").forEach((boton) =>
-    boton.addEventListener("click", () => avisar(mensajes[boton.dataset.demo!] ?? "")),
+    boton.addEventListener("click", () => avisar(mensajes[boton.dataset.demo!] ?? `Hervor todavía no tiene ${boton.dataset.red}.`)),
   );
 }

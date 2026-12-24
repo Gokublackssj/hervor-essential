@@ -1,0 +1,44 @@
+---
+import { redes, type Red } from "../data/horario";
+
+// WhatsApp, Instagram y Facebook, dibujados con el trazo de los iconos de la
+// página. Con una dirección en `redes` (data/horario.ts) son enlaces; mientras
+// esté vacía, botones que avisan de que aún no hay cuenta: no se inventa ninguna.
+interface Props {
+  /** Solo estas. Sin indicar, todas. */
+  solo?: Red["id"][];
+  /** Con el nombre al lado del icono. */
+  conNombre?: boolean;
+}
+const { solo, conNombre = false } = Astro.props;
+const visibles = redes.filter((r) => !solo || solo.includes(r.id));
+const clase = conNombre ? "boton boton--linea" : "icono-boton red";
+---
+
+{
+  visibles.map((r) => {
+    const Etiqueta = r.url ? "a" : "button";
+    const destino = r.url ? { href: r.url, rel: "noopener" } : { type: "button" as const, "data-demo": "red", "data-red": r.nombre };
+    return (
+      <Etiqueta class={clase} aria-label={conNombre ? undefined : r.nombre} {...destino}>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          {r.id === "whatsapp" && (
+            <>
+              <path d="M3 19l1.2-4A8.2 8.2 0 1 1 7.3 18Z" />
+              <path d="M8 7.2c-.9.7-.6 2.6 1.3 4.6s3.9 2.5 4.7 1.600c.5-.6.3-1-.2-1.300l-1.1-.6c-.4-.2-.7 0-1 .4-1-.4-1.7-1.1-2.1-2 .4-.4.6-.7.4-1.100l-.6-1.200c-.3-.6-.9-.8-1.4-.4Z" fill="currentColor" stroke="none" />
+            </>
+          )}
+          {r.id === "instagram" && (
+            <>
+              <rect x="3" y="3" width="16" height="16" rx="5" />
+              <circle cx="11" cy="11" r="3.7" />
+              <circle cx="15.6" cy="6.4" r="1.1" fill="currentColor" stroke="none" />
+            </>
+          )}
+          {r.id === "facebook" && <path d="M15.2 3.200h-1.700c-2.2 0-3.5 1.4-3.5 3.600v12.200M6.8 11h7.2" stroke-width="2.2" />}
+        </svg>
+        {conNombre && r.nombre}
+      </Etiqueta>
+    );
+  })
+}
