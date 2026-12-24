@@ -15,6 +15,9 @@ export default defineConfig({
   testDir: "tests",
   timeout: 45_000,
   fullyParallel: true,
+  // El runner de Pages dibuja WebGL por CPU. Dos escenas simultáneas compiten
+  // por los mismos núcleos y el navegador puede perder el contexto.
+  workers: process.env.CI ? 1 : undefined,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? "github" : "list",
   use: {

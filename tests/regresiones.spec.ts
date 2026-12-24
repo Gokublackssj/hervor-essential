@@ -145,6 +145,10 @@ test("al girar a móvil la ficha queda debajo del producto y su nombre", async (
 test("en móvil la portada deja las fotos de la sala para el recorrido", async ({ page }, info) => {
   test.skip(info.project.name === "escritorio", "la carga escalonada es para móvil");
   test.setTimeout(90000);
+  // La precarga se omite a propósito con ahorro de datos o red 2G/3G.
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", {
+    value: { effectiveType: "4g", saveData: false },
+  }));
   await abrir(page, "?escena=si");
   await page.waitForSelector("[data-servicio-listo]", { timeout: 30000 });
   const sala = page.locator("[data-casa-foto] img");
@@ -152,7 +156,9 @@ test("en móvil la portada deja las fotos de la sala para el recorrido", async (
   await expect(page.locator("html")).not.toHaveAttribute("data-interior", "");
   await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: "instant" }));
   await expect(page.locator("html")).toHaveAttribute("data-interior", "");
-  await expect.poll(() => sala.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(sala).toHaveAttribute("loading", "eager");
+  await sala.evaluate(img => (img as HTMLImageElement).decode());
+  expect(await sala.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.locator("#galeria").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
   await expect.poll(() => page.locator(".mosaico img").evaluateAll(fotos =>
     fotos.filter(f => (f as HTMLImageElement).naturalWidth > 0).length,

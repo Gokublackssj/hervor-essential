@@ -206,8 +206,9 @@ export async function crearEscena(lienzo: HTMLCanvasElement, opciones: Opciones 
   const texturasCafe: Texture[] = [];
   let servicio: Awaited<ReturnType<typeof montarServicio>> | undefined;
 
-  /** Compila sin detener el hilo y ensaya un cuadro con todo fuera de la vista:
-   *  así ni las jarras ni el café dan un tirón la primera vez que aparecen. */
+  const pendientes: Object3D[] = [];
+
+  /** Compilar los materiales antes de iniciar el recorrido. */
   async function completar() {
     const s = await montarServicio();
     if (!s || destruida) return;
@@ -219,13 +220,9 @@ export async function crearEscena(lienzo: HTMLCanvasElement, opciones: Opciones 
     taza.add(s.superficie.malla);
     servicio = s;
     s.superficie.actualizar(renderer, { cafe: 0, mezcla: 0, latte, impacto, fuerza: 0, nivel: 0 }, 0);
-    // Cada malla sube sus datos en un cuadro distinto, encogida hasta no verse.
-    for (const pieza of [...piezas, s.superficie.malla]) {
-      if (!opciones.entera) await new Promise(requestAnimationFrame);
-      if (destruida) return;
-      if (!opciones.entera && !activa) break;
-      ensayar(pieza);
-    }
+    // Subir una pieza por cuadro de la animación normal. Evita dibujar doce
+    // veces más la escena completa y no trabaja si la portada está en pausa.
+    if (!opciones.entera) pendientes.push(...piezas, s.superficie.malla);
   }
 
   function ensayar(pieza: Object3D) {
@@ -240,7 +237,7 @@ export async function crearEscena(lienzo: HTMLCanvasElement, opciones: Opciones 
     renderer.render(escena, camara);
     for (const o of recortes) o.frustumCulled = true;
     pieza.scale.copy(antes);
-    dibujar(reloj);
+    pieza.visible = false;
   }
 
   /* ----------------------------------------------- Estado → escena */
@@ -291,7 +288,9 @@ export async function crearEscena(lienzo: HTMLCanvasElement, opciones: Opciones 
 
     granos.actualizar(s.deriva, s.caida, tiempo);
     if (servicio) servir(servicio, tiempo, dt);
-    renderer.render(escena, camara);
+    const pieza = pendientes.shift();
+    if (pieza && !pieza.visible) ensayar(pieza);
+    else renderer.render(escena, camara);
   }
 
   function servir({ jarraCafe, jarraLeche, superficie, vapor }: NonNullable<typeof servicio>, tiempo: number, dt: number) {
@@ -375,7 +374,10 @@ export async function crearEscena(lienzo: HTMLCanvasElement, opciones: Opciones 
     reloj += s;
     // Suavizado propio: el desplazamiento sigue siendo el del navegador.
     const falta = meta - avance;
-    avance = Math.abs(falta) < 0.00005 ? meta : avance + falta * (1 - Math.exp(-s * 7.5));
+    // Con fotogramas lentos, seguir el scroll sin acumular segundos de
+    // retraso. La simulación del líquido conserva su paso máximo de 50 ms.
+    const pasoScroll = Math.min(0.2, dt / 1000);
+    avance = Math.abs(falta) < 0.00005 ? meta : avance + falta * (1 - Math.exp(-pasoScroll * 7.5));
     puntero.sx += (puntero.x - puntero.sx) * (1 - Math.exp(-s * 3));
     puntero.sy += (puntero.y - puntero.sy) * (1 - Math.exp(-s * 3));
     if (falta) {
