@@ -110,11 +110,16 @@ export function iniciarCarta() {
     const [pie, base, medio] = b.dataset.apoyo!.split(",");
     caja.style.cssText = `--pie:${pie};--base:${base};--centro:${medio};--escala:${b.dataset.escala}`;
     const { img, lista, ya } = grande(b);
-    caja.append(img);
-    // Si la grande aún no ha llegado, vuela la miniatura, que ya está cargada.
-    if (!ya) {
-      img.style.background = `url("${b.querySelector("img")!.currentSrc}") center / contain no-repeat`;
-      void lista.then(() => (img.style.background = ""));
+    // Una pestaña recién abierta puede tener currentSrc vacío. Usar su
+    // miniatura responsive hasta que la foto de estudio esté decodificada.
+    if (ya) caja.append(img);
+    else {
+      const vista = b.querySelector("img")!.cloneNode() as HTMLImageElement;
+      vista.alt = img.alt;
+      vista.fetchPriority = "high";
+      vista.loading = "eager";
+      caja.append(vista);
+      void lista.then(() => vista.replaceWith(img));
     }
     return caja;
   }

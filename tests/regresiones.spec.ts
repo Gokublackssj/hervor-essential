@@ -158,3 +158,28 @@ test("en móvil la portada deja las fotos de la sala para el recorrido", async (
     fotos.filter(f => (f as HTMLImageElement).naturalWidth > 0).length,
   )).toBe(4);
 });
+
+test("al cambiar de categoría la miniatura cubre la espera de la foto grande", async ({ page }) => {
+  await abrir(page);
+  const grandes = await page.locator("[data-producto=capuchino]").evaluate(b =>
+    (b as HTMLElement).dataset.srcset!.split(",").map(s => new URL(s.trim().split(" ")[0]!, location.href).href),
+  );
+  let liberar!: () => void;
+  const espera = new Promise<void>(r => { liberar = r; });
+  await page.route(url => grandes.includes(url.href), async ruta => {
+    await espera;
+    await ruta.continue();
+  });
+  const foto = page.locator("[data-cartel-plato] img");
+  try {
+    await page.getByRole("tab", { name: "Con leche" }).click();
+    await expect(foto).toHaveCount(1);
+    await expect(foto).toHaveAttribute("alt", /capuchino/i);
+    await expect.poll(() => foto.evaluate((img: HTMLImageElement) =>
+      img.naturalWidth > 0 && img.currentSrc.includes("capuchino"),
+    )).toBe(true);
+  } finally {
+    liberar();
+  }
+  await expect.poll(() => foto.evaluate((img: HTMLImageElement, urls) => urls.includes(img.currentSrc) && img.naturalWidth > 0, grandes)).toBe(true);
+});
